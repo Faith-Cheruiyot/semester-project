@@ -13,6 +13,7 @@ import {
   GALLERY_SEARCH_MAX_LENGTH,
   galleryHref,
   normalizeGallerySearch,
+  normalizeGallerySort,
 } from "@/lib/caption-gallery";
 
 export function HeaderSearch() {
@@ -25,6 +26,9 @@ export function HeaderSearch() {
     pathname === "/top-100" ||
     pathname.startsWith("/top-100/");
   const searchPath = isGallery ? pathname : "/";
+  const sort = normalizeGallerySort(
+    isGallery ? searchParams.get("sort") : null,
+  );
   const activeSearch = isGallery
     ? normalizeGallerySearch(searchParams.get("q"))
     : "";
@@ -56,7 +60,7 @@ export function HeaderSearch() {
     if (isGallery && query === activeSearch) return;
     focusAfterSearch.current = true;
     startTransition(() =>
-      router.push(galleryHref(searchPath, query), { scroll: true }),
+      router.push(galleryHref(searchPath, query, sort), { scroll: true }),
     );
   };
 
@@ -65,7 +69,9 @@ export function HeaderSearch() {
     inputRef.current?.focus();
     if (activeSearch) {
       focusAfterSearch.current = true;
-      startTransition(() => router.push(searchPath, { scroll: true }));
+      startTransition(() =>
+        router.push(galleryHref(searchPath, "", sort), { scroll: true }),
+      );
     }
   };
 
@@ -79,6 +85,7 @@ export function HeaderSearch() {
       method="get"
       onSubmit={submitSearch}
     >
+      {sort !== "recent" && <input type="hidden" name="sort" value={sort} />}
       <Search size={22} className="app-search-symbol" aria-hidden="true" />
       <label htmlFor="header-search" className="sr-only">
         Search

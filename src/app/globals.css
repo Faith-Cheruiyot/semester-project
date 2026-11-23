@@ -386,7 +386,7 @@
     letter-spacing: -0.025em;
   }
 
-  .arcade-time-nav {
+  .gallery-sort-nav {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -398,7 +398,7 @@
     background: hsl(var(--muted));
   }
 
-  .arcade-time-tab {
+  .gallery-sort-tab {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -411,9 +411,9 @@
     transition: background-color 150ms, color 150ms;
   }
 
-  .arcade-time-tab:last-child { border-right: 0; }
-  .arcade-time-tab:hover { background: hsl(var(--muted)); }
-  .arcade-time-tab[aria-current="page"] {
+  .gallery-sort-tab:last-child { border-right: 0; }
+  .gallery-sort-tab:hover { background: hsl(var(--muted)); }
+  .gallery-sort-tab[aria-current="page"] {
     background: hsl(var(--card));
     color: hsl(var(--secondary));
     box-shadow: 0 1px 4px hsl(var(--arcade-shadow) / 0.08);
@@ -603,8 +603,8 @@
   .arcade-cloud-two { right: -30px; top: 36px; width: 80px; height: 30px; }
   .arcade-cloud-three { display: none; }
   .arcade-stage-label { margin-bottom: 16px; font-size: 22px; }
-  .arcade-time-nav { margin-bottom: 18px; }
-  .arcade-time-tab { min-height: 44px; font-size: 11px; }
+  .gallery-sort-nav { margin-bottom: 18px; }
+  .gallery-sort-tab { min-height: 44px; font-size: 11px; }
   .arcade-search-panel { padding: 18px 14px; }
   .arcade-search-panel::before { top: 22px; right: 14px; width: 5px; height: 5px; }
   .arcade-search-title { max-width: calc(100% - 24px); font-size: 20px; }

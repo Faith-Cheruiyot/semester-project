@@ -6,35 +6,34 @@ import { checkAuthStatusAction } from "@/app/actions/auth/check-auth-status";
 import PopularCaptionsPageClient from "@/components/popular-captions-page-client";
 import {
   normalizeGallerySearch,
+  normalizeGallerySort,
   type GalleryPage,
-  type GalleryPeriod,
   type GallerySearchParams,
 } from "@/lib/caption-gallery";
+import { randomUUID } from "node:crypto";
 
 interface PopularCaptionsPageProps {
-  initialFilter?: GalleryPeriod;
   searchParams?: GallerySearchParams;
-  pastWeekHref?: string;
-  pastMonthHref?: string;
-  pastYearHref?: string;
-  allTimeHref?: string;
 }
 
 export default async function PopularCaptionsPage({
-  initialFilter = "week",
   searchParams,
-  ...filterHrefs
 }: PopularCaptionsPageProps) {
   const params = await searchParams;
   const search = normalizeGallerySearch(
     Array.isArray(params?.q) ? params.q[0] : params?.q,
   );
+  const sort = normalizeGallerySort(
+    Array.isArray(params?.sort) ? params.sort[0] : params?.sort,
+  );
+  const seed = sort === "random" ? randomUUID() : "";
   let page: GalleryPage = { captions: [], totalCount: 0 };
   let initialError = "";
   try {
     page = await fetchCaptionGalleryPageAction({
-      period: initialFilter,
+      sort,
       search,
+      seed,
     });
   } catch {
     initialError = "We couldn’t load the captions. Please try again.";
@@ -50,12 +49,12 @@ export default async function PopularCaptionsPage({
 
   return (
     <PopularCaptionsPageClient
-      key={`${initialFilter}:${search}:${initialError ? "error" : "loaded"}`}
-      initialFilter={initialFilter}
+      key={`${sort}:${search}:${seed}:${initialError ? "error" : "loaded"}`}
+      initialSort={sort}
+      randomSeed={seed}
       initialSearch={search}
       initialTotalCount={page.totalCount}
       initialError={initialError}
-      {...filterHrefs}
       initialCaptions={page.captions}
       initialUserVotes={initialUserVotes}
       initialIsAuthenticated={isAuthenticated}

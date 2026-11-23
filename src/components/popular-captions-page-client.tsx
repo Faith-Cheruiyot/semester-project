@@ -21,11 +21,12 @@ import { ChevronUp, ChevronDown, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   GALLERY_BATCH_SIZE,
+  DEFAULT_GALLERY_SORT,
+  GALLERY_SORT_OPTIONS,
   galleryHref,
   type GalleryCaption,
-  type GalleryPeriod,
+  type GallerySort,
 } from "@/lib/caption-gallery";
-import { TOP_100_FILTER_HREFS } from "@/lib/top-100";
 import { buildCaptionShareUrl } from "@/utils/site-url";
 import { CaptionSearchHighlight } from "@/components/caption-search-highlight";
 import {
@@ -73,14 +74,10 @@ const generateThumbnailUrls = (
 };
 
 type PopularCaption = GalleryCaption;
-type PopularCaptionsFilter = GalleryPeriod;
 
 interface PopularCaptionsPageClientProps {
-  initialFilter?: PopularCaptionsFilter;
-  pastWeekHref?: string;
-  pastMonthHref?: string;
-  pastYearHref?: string;
-  allTimeHref?: string;
+  initialSort?: GallerySort;
+  randomSeed?: string;
   initialCaptions?: PopularCaption[];
   initialUserVotes?: Record<string, 1 | -1 | null>;
   initialIsAuthenticated?: boolean;
@@ -89,19 +86,9 @@ interface PopularCaptionsPageClientProps {
   initialError?: string;
 }
 
-const filterOptions: Array<{ key: PopularCaptionsFilter; label: string }> = [
-  { key: "week", label: "Past Week" },
-  { key: "past30", label: "Past Month" },
-  { key: "year", label: "Past Year" },
-  { key: "all", label: "All Time" },
-];
-
 export default function PopularCaptionsPageClient({
-  initialFilter = "week",
-  pastWeekHref = TOP_100_FILTER_HREFS.pastWeekHref,
-  pastMonthHref = TOP_100_FILTER_HREFS.pastMonthHref,
-  pastYearHref = TOP_100_FILTER_HREFS.pastYearHref,
-  allTimeHref = TOP_100_FILTER_HREFS.allTimeHref,
+  initialSort = DEFAULT_GALLERY_SORT,
+  randomSeed = "",
   initialCaptions = [],
   initialUserVotes = {},
   initialIsAuthenticated = false,
@@ -127,14 +114,8 @@ export default function PopularCaptionsPageClient({
   const isAuthenticated = initialIsAuthenticated;
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
   const [savedCaptions, setSavedCaptions] = useState<string[]>([]);
-  const filter = initialFilter;
+  const sort = initialSort;
   const isLoading = isPending || isNavigating;
-  const filterHrefs: Record<PopularCaptionsFilter, string> = {
-    week: pastWeekHref,
-    past30: pastMonthHref,
-    year: pastYearHref,
-    all: allTimeHref,
-  };
 
   useEffect(
     () => () => {
@@ -321,7 +302,8 @@ export default function PopularCaptionsPageClient({
     setLoadMoreError("");
     try {
       const page = await fetchCaptionGalleryPageAction({
-        period: filter,
+        sort,
+        seed: randomSeed,
         search: initialSearch,
         offset: popularCaptions.length,
         limit: GALLERY_BATCH_SIZE,
@@ -371,8 +353,8 @@ export default function PopularCaptionsPageClient({
 
   const visibleCaptions = popularCaptions.slice(0, visibleCount);
   const hasMore = visibleCaptions.length < totalCount;
-  const filterLabel = filterOptions.find(
-    (option) => option.key === filter,
+  const sortLabel = GALLERY_SORT_OPTIONS.find(
+    (option) => option.key === sort,
   )?.label;
 
   return (
@@ -383,22 +365,28 @@ export default function PopularCaptionsPageClient({
         <span className="arcade-cloud arcade-cloud-three" />
       </div>
       <h1 className="sr-only">Captions</h1>
-      <nav className="arcade-time-nav" aria-label="Caption time range">
-        {filterOptions.map(({ key, label }) => (
+      <nav className="gallery-sort-nav" aria-label="Sort captions">
+        {GALLERY_SORT_OPTIONS.map(({ key, label }) => (
           <Link
             key={key}
-            href={galleryHref(filterHrefs[key], initialSearch)}
-            aria-current={filter === key ? "page" : undefined}
+            href={galleryHref("/", initialSearch, key)}
+            prefetch={false}
+            aria-current={sort === key ? "page" : undefined}
             onNavigate={() => {
-              if (filter !== key) setIsNavigating(true);
+              if (sort !== key) setIsNavigating(true);
             }}
-            className="arcade-time-tab"
+            className="gallery-sort-tab"
             scroll={false}
           >
             {label}
           </Link>
         ))}
       </nav>
+      {sort === "random" && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          A fresh shuffle every time you reload.
+        </p>
+      )}
       <div className="app-gallery-toolbar">
         <p
           id="caption-gallery-status"
@@ -412,8 +400,8 @@ export default function PopularCaptionsPageClient({
               ? ""
               : initialSearch
                 ? `${totalCount} ${totalCount === 1 ? "match" : "matches"} for ` +
-                  `“${initialSearch}” in ${filterLabel}. Showing ${visibleCaptions.length}.`
-                : `Showing ${visibleCaptions.length} of ${totalCount} captions in ${filterLabel}.`}
+                  `“${initialSearch}”. Showing ${visibleCaptions.length} · ${sortLabel}.`
+                : `Showing ${visibleCaptions.length} of ${totalCount} captions · ${sortLabel}.`}
         </p>
         <div className="arcade-toolbar">
           <div className="flex items-center gap-2">
@@ -467,37 +455,23 @@ export default function PopularCaptionsPageClient({
         ) : visibleCaptions.length === 0 ? (
           <div className="arcade-empty">
             <h2 className="text-lg font-semibold">
-              {initialSearch ? "No matches in " : "No captions in "}
-              {filterLabel}
+              {initialSearch ? "No matching captions" : "No captions yet"}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {initialSearch
-                ? `No public captions in this time range match “${initialSearch}”.`
-                : "There are no public captions in this time range."}
+                ? `No public captions match “${initialSearch}”.`
+                : "There are no public captions to show yet."}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {filter !== "all"
-                ? "Try All Time to look beyond this time range."
-                : initialSearch
-                  ? "Try fewer words or check the spelling."
-                  : "Check back soon for more captions."}
+              {initialSearch
+                ? "Try fewer words or check the spelling."
+                : "Check back soon for more captions."}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3">
-              {filter !== "all" && (
-                <Button asChild>
-                  <Link
-                    href={galleryHref(allTimeHref, initialSearch)}
-                    onNavigate={() => setIsNavigating(true)}
-                    scroll={false}
-                  >
-                    {initialSearch ? "Search all time" : "Browse all time"}
-                  </Link>
-                </Button>
-              )}
               {initialSearch && (
                 <Button asChild variant="outline">
                   <Link
-                    href={filterHrefs[filter]}
+                    href={galleryHref("/", "", sort)}
                     onNavigate={() => setIsNavigating(true)}
                     scroll={false}
                   >

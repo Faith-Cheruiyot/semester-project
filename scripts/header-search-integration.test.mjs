@@ -75,7 +75,8 @@ function headerHarness(path) {
     cursor = 0;
     return HeaderSearch();
   };
-  const input = () => findNode(render(), (node) => node.type === "input");
+  const input = () =>
+    findNode(render(), (node) => node.props?.role === "searchbox");
   return {
     calls,
     render,
@@ -105,12 +106,13 @@ test("header input submits remembered words to a real gallery URL", () => {
   ]);
 });
 
-test("header search keeps the current time range and literal punctuation", () => {
-  const header = headerHarness("/top-100/past-week?q=old");
+test("header search keeps the current sort and literal punctuation", () => {
+  const header = headerHarness("/?q=old&sort=lowest");
   header.type("100% _ [study]");
   header.submit();
   const target = new URL(header.calls[0].href, "https://captions.test");
-  assert.equal(target.pathname, "/top-100/past-week");
+  assert.equal(target.pathname, "/");
+  assert.equal(target.searchParams.get("sort"), "lowest");
   assert.equal(target.searchParams.get("q"), "100% _ [study]");
 });
 
@@ -179,32 +181,53 @@ function galleryPageHarness({ fail = false } = {}) {
 test("gallery page forwards URL text to data loading and result rendering", async () => {
   const { calls, page } = galleryPageHarness();
   const result = await page({
-    initialFilter: "all",
     searchParams: Promise.resolve({ q: " Butler " }),
   });
-  assert.deepEqual(calls, [{ period: "all", search: "Butler" }]);
+  assert.deepEqual(calls, [{ sort: "recent", search: "Butler", seed: "" }]);
   assert.equal(result.props.initialSearch, "Butler");
   assert.equal(result.props.initialTotalCount, 82);
   assert.equal(result.props.initialCaptions[0].id, "match");
 });
 
-test("gallery page preserves query and period for repeated URL parameters", async () => {
+test("gallery page preserves query and sort for repeated URL parameters", async () => {
   const { calls, page } = galleryPageHarness();
   const result = await page({
-    initialFilter: "week",
-    searchParams: Promise.resolve({ q: ["midterms", "ignored"] }),
+    searchParams: Promise.resolve({
+      q: ["midterms", "ignored"],
+      sort: ["lowest", "highest"],
+    }),
   });
-  assert.deepEqual(calls, [{ period: "week", search: "midterms" }]);
+  assert.deepEqual(calls, [{ sort: "lowest", search: "midterms", seed: "" }]);
   assert.equal(result.props.initialSearch, "midterms");
 });
 
 test("a data failure stays distinct from an empty search and retains the retry query", async () => {
   const { page } = galleryPageHarness({ fail: true });
   const result = await page({
-    initialFilter: "all",
     searchParams: Promise.resolve({ q: "butler" }),
   });
   assert.equal(result.props.initialSearch, "butler");
   assert.ok(result.props.initialError.includes("couldn’t load"));
   assert.deepEqual(result.props.initialCaptions, []);
+});
+
+test("clearing an applied search keeps Random active", () => {
+  const header = headerHarness("/?q=butler&sort=random");
+  header.clear();
+  assert.equal(header.calls[0].href, "/?sort=random");
+});
+
+test("Random receives a new server seed on every page render", async () => {
+  const { calls, page } = galleryPageHarness();
+  const first = await page({
+    searchParams: Promise.resolve({ sort: "random" }),
+  });
+  const second = await page({
+    searchParams: Promise.resolve({ sort: "random" }),
+  });
+  assert.match(calls[0].seed, /^[a-f0-9-]{36}$/);
+  assert.notEqual(calls[0].seed, calls[1].seed);
+  assert.equal(first.props.randomSeed, calls[0].seed);
+  assert.equal(second.props.randomSeed, calls[1].seed);
+  assert.notEqual(first.key, second.key);
 });

@@ -6,100 +6,26 @@ import * as gallery from "../src/lib/caption-gallery.ts";
 
 const { outputText } = ts.transpileModule(
   readFileSync(
-    new URL("../src/app/actions/captions/fetch-popular-captions-action.ts", import.meta.url),
+    new URL(
+      "../src/app/actions/captions/fetch-popular-captions-action.ts",
+      import.meta.url,
+    ),
     "utf8",
   ),
-  { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ESNext } },
+  {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ESNext,
+    },
+  },
 );
 
-const caption = (n, changes = {}) => ({
-  id: "00000000-0000-4000-8000-" + String(n).padStart(12, "0"),
-  content: "Butler before midterms",
-  created_datetime_utc: new Date(Date.now() - 86_400_000).toISOString(),
-  like_count: 1000 - n,
-  is_public: true,
-  images: { url: "https://example.test/image.png", is_public: true, is_common_use: true },
-  ...changes,
-});
-
-// A database boundary with LIKE semantics, filtering, ordering, exact counts,
-// and inclusive ranges. Execute the real server action against these records.
-function loadAction(rows, databaseError = null) {
+function loadAction({
+  data = { captions: [], totalCount: 0 },
+  error = null,
+} = {}) {
+  const calls = [];
   let clients = 0;
-  const db = {
-    from(table) {
-      assert.equal(table, "captions");
-      const predicates = [];
-      const ordering = [];
-      let first = 0;
-      let last = 0;
-      const value = (row, key) => key.split(".").reduce((v, k) => v?.[k], row);
-      const query = {
-        select(fields, options) {
-          assert.match(fields, /images!inner/);
-          assert.equal(options.count, "exact");
-          return this;
-        },
-        eq(key, expected) {
-          predicates.push((row) => value(row, key) === expected);
-          return this;
-        },
-        gt(key, expected) {
-          predicates.push((row) => value(row, key) > expected);
-          return this;
-        },
-        gte(key, expected) {
-          predicates.push((row) => value(row, key) >= expected);
-          return this;
-        },
-        order(key, options) {
-          ordering.push([key, options.ascending]);
-          return this;
-        },
-        ilike(key, pattern) {
-          let expression = "";
-          const literal = (character) => character.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
-          for (let index = 0; index < pattern.length; index++) {
-            const char = pattern[index];
-            expression +=
-              char === "\\"
-                ? literal(pattern[++index])
-                : char === "%"
-                  ? ".*"
-                  : char === "_"
-                    ? "."
-                    : literal(char);
-          }
-          const match = new RegExp("^" + expression + "$", "is");
-          predicates.push((row) => match.test(value(row, key) ?? ""));
-          return this;
-        },
-        range(start, end) {
-          first = start;
-          last = end;
-          return this;
-        },
-        async returns() {
-          const filtered = rows
-            .filter((row) => predicates.every((predicate) => predicate(row)))
-            .sort((a, b) => {
-              for (const [key, ascending] of ordering) {
-                const av = value(a, key),
-                  bv = value(b, key);
-                if (av !== bv) return (av < bv ? -1 : 1) * (ascending ? 1 : -1);
-              }
-              return 0;
-            });
-          return {
-            data: filtered.slice(first, last + 1),
-            count: filtered.length,
-            error: databaseError,
-          };
-        },
-      };
-      return query;
-    },
-  };
   const exports = {};
   new Function("require", "exports", "console", outputText)(
     (name) => {
@@ -108,7 +34,12 @@ function loadAction(rows, databaseError = null) {
         return {
           createClient: async () => {
             clients++;
-            return db;
+            return {
+              rpc: async (name, args) => {
+                calls.push({ name, args });
+                return { data, error };
+              },
+            };
           },
         };
       throw new Error("Unexpected dependency: " + name);
@@ -116,167 +47,122 @@ function loadAction(rows, databaseError = null) {
     exports,
     { error() {} },
   );
-  return { ...exports, clientCount: () => clients };
+  return { ...exports, calls, clientCount: () => clients };
 }
 
-test("search finds a remembered phrase beyond the first 100 regardless of case", async () => {
-  const later = caption(200, { content: "Remember the Butler basement" });
-  const action = loadAction([
-    ...Array.from({ length: 150 }, (_, n) => caption(n, { content: "An unrelated joke" })),
-    later,
-  ]);
-  const browsing = await action.fetchPopularCaptionsAction(100, "all");
-  assert.equal(
-    browsing.some((row) => row.id === later.id),
-    false,
-  );
-  for (const search of ["butler", "BUTLER", "  Remember the BUTLER  "]) {
-    const page = await action.fetchCaptionGalleryPageAction({ search });
-    assert.deepEqual(
-      page.captions.map((row) => row.id),
-      [later.id],
-    );
-    assert.equal(page.totalCount, 1);
-    assert.equal(page.captions[0].image_url, later.images.url);
-  }
-});
+const seed = "00000000-0000-4000-8000-000000000001";
 
-test("search preserves the gallery public visibility and positive-vote rules", async () => {
-  const action = loadAction([
-    caption(1),
-    caption(2, { is_public: false }),
-    caption(3, { like_count: 0 }),
-    caption(4, { images: { url: "private.png", is_public: false } }),
-    caption(5, { images: null }),
-  ]);
-  const page = await action.fetchCaptionGalleryPageAction({ search: "Butler" });
-  assert.deepEqual(
-    page.captions.map((row) => row.id),
-    [caption(1).id],
-  );
-  assert.equal(page.totalCount, 1);
-});
-
-test("search pagination reaches every matching caption including matches after 100", async () => {
-  const rows = Array.from({ length: 145 }, (_, index) => caption(index));
-  const action = loadAction([...rows, caption(200, { content: "Unrelated" })]);
-  const ids = [];
-  for (let offset = 0; offset < rows.length; offset += 24) {
+test("every sort reaches the database before pagination, including browsing beyond 100", async () => {
+  const data = {
+    captions: [{ id: "later", like_count: -10 }],
+    totalCount: 6200,
+  };
+  const action = loadAction({ data });
+  for (const { key: sort } of gallery.GALLERY_SORT_OPTIONS) {
     const page = await action.fetchCaptionGalleryPageAction({
-      search: "midterms",
-      offset,
+      sort,
+      seed,
+      offset: 120,
       limit: 24,
     });
-    assert.equal(page.totalCount, 145);
-    ids.push(...page.captions.map((row) => row.id));
-  }
-  assert.deepEqual(
-    ids,
-    rows.map((row) => row.id),
-  );
-  assert.equal(new Set(ids).size, 145);
-});
-
-test("ordinary browsing and clearing a search preserve the existing Top 100 limit", async () => {
-  const action = loadAction(Array.from({ length: 145 }, (_, n) => caption(n)));
-  const last = await action.fetchCaptionGalleryPageAction({ search: "  ", offset: 96, limit: 24 });
-  assert.equal(last.captions.length, 4);
-  assert.equal(last.totalCount, 100);
-  const end = await action.fetchCaptionGalleryPageAction({ offset: 100 });
-  assert.deepEqual(end.captions, []);
-  assert.equal(end.totalCount, 100);
-});
-
-test("each time filter narrows matches before paging and counting", async () => {
-  const action = loadAction(
-    [2, 10, 40, 430].map((days, n) =>
-      caption(n, {
-        created_datetime_utc: new Date(Date.now() - days * 86_400_000).toISOString(),
-      }),
-    ),
-  );
-  for (const [period, expected] of [
-    ["week", 1],
-    ["past30", 2],
-    ["year", 3],
-    ["all", 4],
-  ]) {
-    const page = await action.fetchCaptionGalleryPageAction({ period, search: "butler" });
-    assert.equal(page.totalCount, expected);
-    assert.equal(page.captions.length, expected);
+    assert.deepEqual(page, data);
+    assert.deepEqual(action.calls.at(-1), {
+      name: "fetch_caption_gallery_page",
+      args: {
+        p_sort: sort,
+        p_seed: sort === "random" ? seed : "",
+        p_search_pattern: "",
+        p_offset: 120,
+        p_limit: 24,
+      },
+    });
   }
 });
 
-test("literal percent, underscore, and backslash do not broaden a search", async () => {
-  const action = loadAction([
-    caption(1, { content: "100% ready" }),
-    caption(2, { content: "1000 ready" }),
-    caption(3, { content: "file_name" }),
-    caption(4, { content: "filename" }),
-    caption(5, { content: "path\\caption" }),
-  ]);
-  for (const [search, id] of [
-    ["%", 1],
-    ["_", 3],
-    ["\\", 5],
-  ]) {
-    const page = await action.fetchCaptionGalleryPageAction({ search });
-    assert.deepEqual(
-      page.captions.map((row) => row.id),
-      [caption(id).id],
-    );
-  }
-});
-
-test("tied scores and dates have a stable ID order across pages", async () => {
-  const rows = Array.from({ length: 12 }, (_, n) =>
-    caption(n, { like_count: 10, created_datetime_utc: "2026-01-01T00:00:00Z" }),
-  );
-  const action = loadAction(rows.toReversed());
-  const first = await action.fetchCaptionGalleryPageAction({ search: "butler", limit: 8 });
-  const second = await action.fetchCaptionGalleryPageAction({
-    search: "butler",
-    offset: 8,
-    limit: 8,
+test("random pagination reuses the server page seed without inventing a new shuffle", async () => {
+  const action = loadAction();
+  await action.fetchCaptionGalleryPageAction({ sort: "random", seed });
+  await action.fetchCaptionGalleryPageAction({
+    sort: "random",
+    seed,
+    offset: 24,
   });
   assert.deepEqual(
-    [...first.captions, ...second.captions].map((row) => row.id),
-    rows.map((row) => row.id),
+    action.calls.map((c) => c.args.p_seed),
+    [seed, seed],
+  );
+  assert.deepEqual(
+    action.calls.map((c) => c.args.p_offset),
+    [0, 24],
   );
 });
 
-test("no matches are distinct from database failures and invalid paging is rejected", async () => {
-  const action = loadAction([caption(1)]);
-  assert.deepEqual(await action.fetchCaptionGalleryPageAction({ search: "no-such-caption" }), {
+test("search escapes literal SQL wildcards and is applied with every sort", async () => {
+  const action = loadAction();
+  for (const { key: sort } of gallery.GALLERY_SORT_OPTIONS) {
+    await action.fetchCaptionGalleryPageAction({
+      sort,
+      seed,
+      search: "  100% _ready  ",
+    });
+    assert.equal(
+      action.calls.at(-1).args.p_search_pattern,
+      "%100\\% \\_ready%",
+    );
+  }
+  assert.equal(
+    gallery.gallerySearchPattern("path\\caption"),
+    "%path\\\\caption%",
+  );
+});
+
+test("empty results retain the collection count, and database failures are surfaced safely", async () => {
+  assert.deepEqual(await loadAction().fetchCaptionGalleryPageAction(), {
     captions: [],
     totalCount: 0,
   });
-  await assert.rejects(
-    loadAction([], { message: "Internal database detail" }).fetchCaptionGalleryPageAction({
-      search: "butler",
-    }),
-    /^Error: Unable to load captions/,
-  );
-  const invalid = loadAction([]);
+  for (const response of [
+    { data: null },
+    { error: { message: "Internal database detail" } },
+  ]) {
+    await assert.rejects(
+      loadAction(response).fetchCaptionGalleryPageAction(),
+      /^Error: Unable to load captions/,
+    );
+  }
+});
+
+test("invalid paging, sort, and missing random seeds are rejected before database access", async () => {
+  const action = loadAction();
   for (const request of [
     { offset: -1 },
     { offset: NaN },
+    { offset: 1000001 },
     { limit: 0 },
     { limit: 101 },
     { limit: 1.5 },
-    { period: "unknown" },
+    { sort: "week" },
+    { sort: "random" },
+    { sort: "random", seed: "bad" },
+    { seed: null },
   ]) {
-    await assert.rejects(invalid.fetchCaptionGalleryPageAction(request), /Invalid gallery request/);
+    await assert.rejects(
+      action.fetchCaptionGalleryPageAction(request),
+      /Invalid gallery request/,
+    );
   }
-  assert.equal(invalid.clientCount(), 0);
+  assert.equal(action.clientCount(), 0);
 });
 
-test("search URLs preserve phrases and punctuation and clearing removes the query", () => {
+test("search and sort URLs preserve punctuation, and clearing keeps the selected sort", () => {
   assert.equal(
-    gallery.galleryHref("/top-100/past-year", " Butler & midterms "),
-    "/top-100/past-year?q=Butler+%26+midterms",
+    gallery.galleryHref("/", " Butler & midterms ", "lowest"),
+    "/?q=Butler+%26+midterms&sort=lowest",
   );
-  assert.equal(gallery.galleryHref("/top-100/all-time", ""), "/top-100/all-time");
+  assert.equal(gallery.galleryHref("/", "", "random"), "/?sort=random");
+  assert.equal(gallery.galleryHref("/", "", "recent"), "/");
+  assert.equal(gallery.normalizeGallerySort("unknown"), "recent");
+  assert.equal(gallery.normalizeGallerySort("highest"), "highest");
   assert.equal(gallery.normalizeGallerySearch(null), "");
   assert.equal(gallery.normalizeGallerySearch("x".repeat(250)).length, 200);
 });

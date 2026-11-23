@@ -5355,6 +5355,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      fetch_caption_gallery_page: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_search_pattern?: string
+          p_seed?: string
+          p_sort?: string
+        }
+        Returns: Json
+      }
       find_image_content_duplicate: {
         Args: {
           p_client_id: string
