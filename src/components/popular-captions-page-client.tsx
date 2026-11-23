@@ -382,11 +382,6 @@ export default function PopularCaptionsPageClient({
           </Link>
         ))}
       </nav>
-      {sort === "random" && (
-        <p className="mb-4 text-sm text-muted-foreground">
-          A fresh shuffle every time you reload.
-        </p>
-      )}
       <div className="app-gallery-toolbar">
         <p
           id="caption-gallery-status"

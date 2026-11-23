@@ -391,7 +391,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     max-width: 620px;
-    margin: 0 0 26px;
+    margin: 0 auto 26px;
     padding: 4px;
     gap: 4px;
     border-radius: 12px;
