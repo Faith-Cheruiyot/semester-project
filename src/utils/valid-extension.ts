@@ -1,4 +1,4 @@
-export const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.heic', '.gif'] as const
+export const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'] as const
 export type ValidImageExt = typeof validExtensions[number]
 
 export function hasValidImageExtension(nameOrUrl: string): boolean {

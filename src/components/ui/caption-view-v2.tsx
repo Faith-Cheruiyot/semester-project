@@ -25,7 +25,7 @@ export function CaptionViewV2({
   currentIndex = 0,
   totalCount = 1,
   imageClassName,
-  tone = "dark",
+  tone = "auto",
   containerClassName,
   highlightQuery,
 }: {
@@ -240,7 +240,7 @@ export function CaptionViewV2({
                   handlePostCaption(id);
                 }}
                 disabled={isPosting}
-                aria-label={isPosting ? "Posting..." : "Post"}
+                aria-label={isPosting ? "Posting..." : "Post photo and caption publicly"}
               >
                 <span className="font-bold">{isPosting ? "Posting..." : "Post"}</span>
               </button>

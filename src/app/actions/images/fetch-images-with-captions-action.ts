@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { resolveStoredPhotoUrl } from '@/lib/stored-photo-url'
 
 const chunkArray = <T,>(items: T[], size: number): T[][] => {
   if (size <= 0) {
@@ -125,7 +126,9 @@ export const fetchImagesWithCaptionsAction = async () => {
         ? pageImages.map(normalizeCaptions)
         : pageImages
 
-      images.push(...normalizedImages)
+      images.push(...await Promise.all(normalizedImages.map(async (image: any) => ({
+        ...image, url: await resolveStoredPhotoUrl(supabase, image.url),
+      }))))
       pageIndex += 1
 
       if (pageImages.length < pageSize) {

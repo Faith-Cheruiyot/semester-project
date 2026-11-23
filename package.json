@@ -15,6 +15,7 @@
     "test": "node --experimental-strip-types --test scripts/*.test.mjs"
   },
   "dependencies": {
+    "@ai-sdk/openai": "4.0.122",
     "@heroicons/react": "^2.2.0",
     "@radix-ui/react-alert-dialog": "^1.1.6",
     "@radix-ui/react-avatar": "^1.1.4",
@@ -30,6 +31,7 @@
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.48.1",
     "@tabler/icons-react": "^3.30.0",
+    "ai": "7.0.179",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^16.6.1",
@@ -48,6 +50,7 @@
     "react-slick": "^0.30.3",
     "react-tooltip": "^5.28.0",
     "resend": "^4.2.0",
+    "sharp": "0.34.5",
     "slick-carousel": "^1.8.1",
     "sst": "3.17.5",
     "tailwind-merge": "^3.0.1",

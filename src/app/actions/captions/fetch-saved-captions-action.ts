@@ -1,4 +1,5 @@
 'use server'
+import { resolveStoredPhotoUrl } from '@/lib/stored-photo-url'
 
 import { createClient } from '@/utils/supabase/server'
 
@@ -189,7 +190,7 @@ export const fetchSavedCaptionsAction = async () => {
   }
 
   // Map the captions to include their associated image URLs
-  const captionsWithImages = captions.map((caption: any) => {
+  const captionsWithImages = await Promise.all(captions.map(async (caption: any) => {
     const image = usedSeparateImages
       ? imagesById.get(caption.image_id)
       : Array.isArray(caption.images)
@@ -201,12 +202,12 @@ export const fetchSavedCaptionsAction = async () => {
     }
     return {
       ...rest,
-      image_url: image?.url || '/placeholder.svg',
+      image_url: await resolveStoredPhotoUrl(supabase, image?.url) || '/placeholder.svg',
       image_description: image?.image_description ?? null,
       image_additional_context: image?.additional_context ?? null,
       image_celebrity_recognition: image?.celebrity_recognition ?? null,
     }
-  })
+  }))
 
   return captionsWithImages
 }

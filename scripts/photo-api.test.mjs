@@ -9,6 +9,7 @@ import ts from "typescript";
 import { getCaptionApiBaseUrl } from "../src/utils/caption-api-config.ts";
 
 test("photo API configuration rejects missing or unsafe addresses and normalizes slashes", () => {
+  assert.equal(getCaptionApiBaseUrl('/api'), '/api');
   assert.equal(getCaptionApiBaseUrl(" https://api.crackd.ai/ "), "https://api.crackd.ai");
   assert.equal(getCaptionApiBaseUrl("http://localhost:4000/"), "http://localhost:4000");
   for (const value of [undefined, "", "http://external.test", "https://user:password@external.test", "https://external.test/?secret=value"]) {
@@ -58,7 +59,7 @@ test("upload requests reach the configured API using the signed-in user's JWT", 
     const signed = await api.generatePresignedUrl("image/png");
     assert.equal(signed.cdnUrl, "https://images.test/photo.png");
     const id = await api.uploadImageFromUrl(signed.cdnUrl);
-    assert.equal(id, "uploaded-image");
+    assert.equal(id.imageId, "uploaded-image");
     const external = calls.filter(({ url }) => url.startsWith("https://"));
     assert.deepEqual(external.map(({ url }) => url), [
       "https://api.crackd.ai/pipeline/generate-presigned-url",

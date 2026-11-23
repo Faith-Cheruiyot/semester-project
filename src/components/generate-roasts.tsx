@@ -254,6 +254,10 @@ export function GenerateRoasts({
     if (files.length === 0) return
 
     const file = files[0]
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: 'Photo too large', description: 'Choose an image smaller than 10 MB.' })
+      return
+    }
     if (!hasValidImageExtension(file.name)) {
       toast({
         title: 'Invalid Image Type',
@@ -266,21 +270,23 @@ export function GenerateRoasts({
     const operation = generation.begin(file)
 
     try {
-      const contentType = `image/${file.type.split('/')[1]}`
+      const extension = file.name.split('.').pop()?.toLowerCase()
+      const contentType = file.type || `image/${extension === 'jpg' ? 'jpeg' : extension}`
 
       const presignedUrlResponse = await generatePresignedUrl(contentType, operation.signal)
 
       const presignedUrl = presignedUrlResponse.presignedUrl
       const cdnUrl = presignedUrlResponse.cdnUrl
 
-      await uploadImageViaSignedUrl(file, presignedUrl, operation.signal)
+      await uploadImageViaSignedUrl(file, presignedUrl, operation.signal, contentType)
 
       operation.signal.throwIfAborted()
-      const uploadedImageId = await uploadImageFromUrl(cdnUrl, false, operation.signal)
+      const { imageId: uploadedImageId, imageUrl: savedUrl } =
+        await uploadImageFromUrl(cdnUrl, false, operation.signal)
       operation.signal.throwIfAborted()
       if (operation.isCurrent()) {
         setImageId(uploadedImageId)
-        setImagePreview(cdnUrl)
+        setImagePreview(savedUrl)
       }
       const captions = await generateCaptions(uploadedImageId, {
         ...operation,
@@ -330,10 +336,11 @@ export function GenerateRoasts({
     const operation = generation.begin(imageUrl)
 
     try {
-      const uploadedImageId = await uploadImageFromUrl(imageUrl, false, operation.signal)
+      const { imageId: uploadedImageId, imageUrl: savedUrl } =
+        await uploadImageFromUrl(imageUrl, false, operation.signal)
       operation.signal.throwIfAborted()
       if (operation.isCurrent()) {
-        setImagePreview(imageUrl)
+        setImagePreview(savedUrl)
         setImageId(uploadedImageId)
       }
       const captions = await generateCaptions(uploadedImageId, {
@@ -500,6 +507,9 @@ export function GenerateRoasts({
               <h1 className="text-2xl font-semibold tracking-tight">Create captions</h1>
               <p className="mt-2 mb-6 text-sm text-muted-foreground">
                 Choose a photo to turn into captions, or start with one from the collection below.
+              </p>
+              <p className="mb-4 text-xs text-muted-foreground">
+                JPG, PNG, WebP, or GIF · Up to 10 MB · Private until you post.
               </p>
               <div className="space-y-3 sm:space-y-4 md:space-y-5">
                 <div className="flex items-center gap-1 sm:gap-2 md:gap-3">

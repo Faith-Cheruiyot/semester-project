@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import type { Database } from '@/types/supabase'
 import type { Caption } from '@/utils/types'
 import { ImageCaptionsPageClient } from './image-captions-page-client'
+import { resolveStoredPhotoUrl } from '@/lib/stored-photo-url'
 
 type Props = {
   params: Promise<{
@@ -51,6 +52,8 @@ export default async function ImageCaptionsPage({ params, searchParams }: Props)
   if (!image) {
     return notFound()
   }
+  const imageUrl = await resolveStoredPhotoUrl(supabase, image.url)
+  if (!imageUrl) return notFound()
 
   let initialCaptions: Caption[] | undefined
   if (captionIds) {
@@ -82,7 +85,7 @@ export default async function ImageCaptionsPage({ params, searchParams }: Props)
     <ImageCaptionsPageClient
       key={`${image.id}:${captionIds?.join(',') ?? 'generate'}`}
       imageId={image.id}
-      imageUrl={image.url}
+      imageUrl={imageUrl}
       isCommonUse={image.is_common_use}
       initialCaptions={initialCaptions}
     />

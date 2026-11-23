@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
+import { resolveStoredPhotoUrl } from "@/lib/stored-photo-url";
 
 type CaptionWithImageRow = {
   id: string;
@@ -68,7 +69,7 @@ export const fetchCaptionByIdAction = async (captionID: string) => {
     id: normalizedCaption.id,
     content: normalizedCaption.content ?? "",
     roast_image_id: normalizedCaption.image_id,
-    image_url: image.url ?? "",
+    image_url: await resolveStoredPhotoUrl(supabase, image.url) ?? "",
     is_public: normalizedCaption.is_public,
     is_owner: user?.id === normalizedCaption.profile_id,
   };

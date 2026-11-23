@@ -6,7 +6,7 @@ The TA could open the submission, but uploading a photo failed with an undefined
 
 ## Changes
 
-- Set the public caption API address in Vercel for Production, Preview, and Development, matching the original production deployment configuration.
+- Replaced the incompatible hosted caption API with authenticated `/api/pipeline` endpoints in this app. Uploads use private Supabase Storage and caption generation uses the student's server-only OpenAI key.
 - Added a build check that stops deployment when the photo API address is missing or invalid, plus regression coverage for the upload request and the signed-in user's JWT.
 - Replaced the patterned blue background, multicolor card stripes, thick outlines, repeated card logos, and hard shadows with a quiet light surface, restrained blue actions, and thin borders.
 - Made photo upload the primary action on Create, added a short explanation, and renamed the supporting tabs to Photo collection and Your photos.
@@ -14,7 +14,7 @@ The TA could open the submission, but uploading a photo failed with an undefined
 
 ## Verification before deployment
 
-- 79 automated tests passed.
+- 87 automated tests passed, including private photo URL handling, authentication, owner-scoped upload paths, background job acceptance, idempotency, and publication permissions.
 - Targeted ESLint checks passed.
 - `npm run build` passed, including the photo API configuration check.
 
@@ -22,10 +22,10 @@ The TA could open the submission, but uploading a photo failed with an undefined
 
 Upload a fresh image, wait for captions, save one, and reopen it from Your saved. Also demonstrate remembered-word search and the simpler desktop and mobile layouts. Ask whether the upload instructions and result behavior are clear, and record the TA's actual response after the session.
 
-## Live upload verification
+## Integration findings
 
-The deployment no longer fails with an undefined API address. A real file selected through the live Upload Photo button reaches `https://api.crackd.ai/pipeline/generate-presigned-url`, but that service returns HTTP 401, `Invalid authorization token`, before issuing an upload URL. No image bytes were uploaded and no captions were generated in this check. The hosted API does not accept this project's current Supabase login.
+The original hosted API returned HTTP 401, `Invalid authorization token`, for this project's Supabase login. `COURSE_SETUP.md` confirms that the caption API is separate from the frontend archive. The student supplied their own OpenAI key directly in Vercel, enabling a service in this app that uses the same Supabase project as the website. No service-role key is used.
 
-`COURSE_SETUP.md` identifies the caption API as a separate service absent from this frontend archive. The data package's `REPOSITORIES.md` also warns that a hosted API for a different Supabase project may reject the restored project's JWT. Completing uploads therefore needs the course-approved development API or backend configured for this Supabase project. The student has been asked for that service URL or repository; this remains an unresolved integration dependency, not a completed upload fix.
+Photos remain private and are served using signed read URLs. Jobs survive navigation, enforce an owner-scoped idempotency key, and retain a quota record when a photo is deleted. Each account can start 20 caption requests per rolling 24 hours. Database rows are changed using that user's verified JWT; existing cascade behavior removes related captions when a photo is deleted.
 
-The cleaned gallery was checked at desktop and 390-pixel mobile widths, with no horizontal overflow. A remembered-word search for `butler` still returned 82 results. Light mode remains fixed.
+The cleaned gallery was checked at desktop and 390-pixel mobile widths, with no horizontal overflow. A remembered-word search for `butler` still returned 82 results. Light mode remains fixed. At the student's additional request, the visible gallery title and Search button were removed; Enter submits the search.

@@ -1,7 +1,8 @@
 export function uploadImageViaSignedUrl(
   file: File,
   signedUrl: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  contentType = file.type
 ): Promise<void> {
   signal?.throwIfAborted()
   return new Promise<void>((resolve, reject) => {
@@ -9,7 +10,7 @@ export function uploadImageViaSignedUrl(
     const cancel = () => xhr.abort()
     const cleanup = () => signal?.removeEventListener('abort', cancel)
     xhr.open('PUT', signedUrl, true)
-    xhr.setRequestHeader('Content-Type', file.type)
+    xhr.setRequestHeader('Content-Type', contentType)
     xhr.timeout = 120_000
     xhr.onload = () => {
       cleanup()

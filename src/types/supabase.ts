@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "13.0.4"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -52,6 +52,68 @@ export type Database = {
             columns: ["modified_by_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      auth_clients: {
+        Row: {
+          client_id: string
+          client_secret_hash: string | null
+          created_by_user_id: string | null
+          id: number
+          modified_by_user_id: string | null
+        }
+        Insert: {
+          client_id: string
+          client_secret_hash?: string | null
+          created_by_user_id?: string | null
+          id?: number
+          modified_by_user_id?: string | null
+        }
+        Update: {
+          client_id?: string
+          client_secret_hash?: string | null
+          created_by_user_id?: string | null
+          id?: number
+          modified_by_user_id?: string | null
+        }
+        Relationships: []
+      }
+      auth_tokens: {
+        Row: {
+          access_token_hash: string
+          auth_client_id: number
+          created_at: string
+          expires_at: string
+          id: number
+          modified_at: string
+          revoked_at: string | null
+        }
+        Insert: {
+          access_token_hash: string
+          auth_client_id: number
+          created_at?: string
+          expires_at: string
+          id?: number
+          modified_at?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          access_token_hash?: string
+          auth_client_id?: number
+          created_at?: string
+          expires_at?: string
+          id?: number
+          modified_at?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "auth_tokens_auth_client_id_fkey"
+            columns: ["auth_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
             referencedColumns: ["id"]
           },
         ]
@@ -111,9 +173,37 @@ export type Database = {
           },
         ]
       }
+      caption_example_categories: {
+        Row: {
+          created_by_user_id: string | null
+          created_datetime_utc: string
+          id: number
+          modified_by_user_id: string | null
+          modified_datetime_utc: string
+          name: string
+        }
+        Insert: {
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          name: string
+        }
+        Update: {
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          name?: string
+        }
+        Relationships: []
+      }
       caption_examples: {
         Row: {
           caption: string
+          caption_example_category_id: number | null
           created_by_user_id: string
           created_datetime_utc: string
           explanation: string
@@ -126,6 +216,7 @@ export type Database = {
         }
         Insert: {
           caption: string
+          caption_example_category_id?: number | null
           created_by_user_id?: string
           created_datetime_utc?: string
           explanation: string
@@ -138,6 +229,7 @@ export type Database = {
         }
         Update: {
           caption?: string
+          caption_example_category_id?: number | null
           created_by_user_id?: string
           created_datetime_utc?: string
           explanation?: string
@@ -149,6 +241,13 @@ export type Database = {
           priority?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "caption_examples_caption_example_category_id_fkey"
+            columns: ["caption_example_category_id"]
+            isOneToOne: false
+            referencedRelation: "caption_example_categories"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "caption_examples_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
@@ -172,35 +271,192 @@ export type Database = {
           },
         ]
       }
+      caption_generation_jobs: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          request: Json
+          user_id: string | null
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          request: Json
+          user_id?: string | null
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          request?: Json
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caption_generation_jobs_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "caption_generation_jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      caption_generation_tasks: {
+        Row: {
+          attempts: number
+          available_at: string
+          caption_count: number | null
+          caption_ids: string[]
+          caption_request_id: number
+          created_at: string
+          dispatched_at: string | null
+          error: string | null
+          humor_flavor_id: number
+          id: string
+          image_id: string
+          job_id: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          llm_prompt_chain_id: number
+          outputs: Json
+          status: string
+          steps: Json
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          caption_count?: number | null
+          caption_ids?: string[]
+          caption_request_id: number
+          created_at?: string
+          dispatched_at?: string | null
+          error?: string | null
+          humor_flavor_id: number
+          id?: string
+          image_id: string
+          job_id: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          llm_prompt_chain_id: number
+          outputs?: Json
+          status?: string
+          steps: Json
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          caption_count?: number | null
+          caption_ids?: string[]
+          caption_request_id?: number
+          created_at?: string
+          dispatched_at?: string | null
+          error?: string | null
+          humor_flavor_id?: number
+          id?: string
+          image_id?: string
+          job_id?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          llm_prompt_chain_id?: number
+          outputs?: Json
+          status?: string
+          steps?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "caption_generation_tasks_caption_request_id_fkey"
+            columns: ["caption_request_id"]
+            isOneToOne: false
+            referencedRelation: "caption_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_generation_tasks_humor_flavor_id_fkey"
+            columns: ["humor_flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_generation_tasks_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_generation_tasks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "caption_generation_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_generation_tasks_llm_prompt_chain_id_fkey"
+            columns: ["llm_prompt_chain_id"]
+            isOneToOne: false
+            referencedRelation: "llm_prompt_chains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caption_requests: {
         Row: {
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           id: number
           image_id: string
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
-          profile_id: string
+          profile_id: string | null
         }
         Insert: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
           image_id: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
-          profile_id: string
+          profile_id?: string | null
         }
         Update: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
           image_id?: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
-          profile_id?: string
+          profile_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "caption_requests_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
           {
             foreignKeyName: "caption_requests_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
@@ -214,6 +470,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "images"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_requests_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "caption_requests_modified_by_user_id_fkey"
@@ -271,6 +534,20 @@ export type Database = {
             foreignKeyName: "caption_saved_caption_id_fkey"
             columns: ["caption_id"]
             isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_saved_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_saved_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
             referencedRelation: "v_richest_image_dedup"
             referencedColumns: ["caption_id"]
           },
@@ -303,7 +580,7 @@ export type Database = {
           created_by_user_id: string
           created_datetime_utc: string
           id: number
-          is_from_study: boolean
+          is_from_study: boolean | null
           modified_by_user_id: string
           modified_datetime_utc: string
           profile_id: string
@@ -314,7 +591,7 @@ export type Database = {
           created_by_user_id?: string
           created_datetime_utc?: string
           id?: number
-          is_from_study?: boolean
+          is_from_study?: boolean | null
           modified_by_user_id?: string
           modified_datetime_utc?: string
           profile_id: string
@@ -325,7 +602,7 @@ export type Database = {
           created_by_user_id?: string
           created_datetime_utc?: string
           id?: number
-          is_from_study?: boolean
+          is_from_study?: boolean | null
           modified_by_user_id?: string
           modified_datetime_utc?: string
           profile_id?: string
@@ -337,6 +614,20 @@ export type Database = {
             columns: ["caption_id"]
             isOneToOne: false
             referencedRelation: "captions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_votes_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "caption_votes_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
             referencedColumns: ["id"]
           },
           {
@@ -373,50 +664,65 @@ export type Database = {
         Row: {
           caption_request_id: number | null
           content: string | null
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           humor_flavor_id: number | null
           id: string
+          image_alignment_score: number | null
+          image_alignment_score_reasoning: Json | null
           image_id: string
           is_featured: boolean
           is_public: boolean
           like_count: number
           llm_prompt_chain_id: number | null
-          modified_by_user_id: string
+          metadata: Json | null
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
-          profile_id: string
+          profile_id: string | null
         }
         Insert: {
           caption_request_id?: number | null
           content?: string | null
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           humor_flavor_id?: number | null
           id?: string
+          image_alignment_score?: number | null
+          image_alignment_score_reasoning?: Json | null
           image_id: string
           is_featured?: boolean
           is_public: boolean
           like_count?: number
           llm_prompt_chain_id?: number | null
-          modified_by_user_id?: string
+          metadata?: Json | null
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
-          profile_id: string
+          profile_id?: string | null
         }
         Update: {
           caption_request_id?: number | null
           content?: string | null
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           humor_flavor_id?: number | null
           id?: string
+          image_alignment_score?: number | null
+          image_alignment_score_reasoning?: Json | null
           image_id?: string
           is_featured?: boolean
           is_public?: boolean
           like_count?: number
           llm_prompt_chain_id?: number | null
-          modified_by_user_id?: string
+          metadata?: Json | null
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
-          profile_id?: string
+          profile_id?: string | null
         }
         Relationships: [
           {
@@ -425,6 +731,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "caption_requests"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captions_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "captions_created_by_user_id_fkey"
@@ -453,6 +766,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "llm_prompt_chains"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "captions_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "captions_modified_by_user_id_fkey"
@@ -778,6 +1098,143 @@ export type Database = {
           },
         ]
       }
+      demographic_answer_question_mapping: {
+        Row: {
+          answer_id: number
+          created_by_user_id: string
+          created_datetime_utc: string
+          display_order: number
+          id: number
+          is_deleted: boolean
+          modified_by_user_id: string
+          modified_datetime_utc: string
+          question_id: number
+        }
+        Insert: {
+          answer_id: number
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          display_order?: number
+          id?: number
+          is_deleted?: boolean
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+          question_id: number
+        }
+        Update: {
+          answer_id?: number
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          display_order?: number
+          id?: number
+          is_deleted?: boolean
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+          question_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demographic_answer_question_mapping_answer_id_fkey"
+            columns: ["answer_id"]
+            isOneToOne: false
+            referencedRelation: "demographic_answers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demographic_answer_question_mapping_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "demographic_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      demographic_answers: {
+        Row: {
+          answer: string
+          created_by_user_id: string
+          created_datetime_utc: string
+          id: number
+          modified_by_user_id: string
+          modified_datetime_utc: string
+        }
+        Insert: {
+          answer: string
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+        }
+        Update: {
+          answer?: string
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+        }
+        Relationships: []
+      }
+      demographic_questions: {
+        Row: {
+          created_by_user_id: string
+          created_datetime_utc: string
+          id: number
+          modified_by_user_id: string
+          modified_datetime_utc: string
+          question: string
+        }
+        Insert: {
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+          question: string
+        }
+        Update: {
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          modified_by_user_id?: string
+          modified_datetime_utc?: string
+          question?: string
+        }
+        Relationships: []
+      }
+      demographic_user_responses: {
+        Row: {
+          answer_question_mapping_id: number
+          created_datetime_utc: string
+          id: number
+          modified_datetime_utc: string | null
+          user_id: string
+        }
+        Insert: {
+          answer_question_mapping_id: number
+          created_datetime_utc?: string
+          id?: number
+          modified_datetime_utc?: string | null
+          user_id: string
+        }
+        Update: {
+          answer_question_mapping_id?: number
+          created_datetime_utc?: string
+          id?: number
+          modified_datetime_utc?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demographic_user_responses_answer_question_mapping_id_fkey"
+            columns: ["answer_question_mapping_id"]
+            isOneToOne: false
+            referencedRelation: "demographic_answer_question_mapping"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dorms: {
         Row: {
           created_at: string | null
@@ -839,6 +1296,166 @@ export type Database = {
           },
         ]
       }
+      experiment_findings: {
+        Row: {
+          claim: string
+          created_by: string | null
+          created_datetime_utc: string
+          direction: string
+          experiment_id: string
+          id: string
+          notes: string | null
+          strength: string
+        }
+        Insert: {
+          claim: string
+          created_by?: string | null
+          created_datetime_utc?: string
+          direction?: string
+          experiment_id: string
+          id?: string
+          notes?: string | null
+          strength?: string
+        }
+        Update: {
+          claim?: string
+          created_by?: string | null
+          created_datetime_utc?: string
+          direction?: string
+          experiment_id?: string
+          id?: string
+          notes?: string | null
+          strength?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiment_findings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiment_findings_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "experiment_scorecards"
+            referencedColumns: ["experiment_id"]
+          },
+          {
+            foreignKeyName: "experiment_findings_experiment_id_fkey"
+            columns: ["experiment_id"]
+            isOneToOne: false
+            referencedRelation: "experiments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      experiments: {
+        Row: {
+          created_datetime_utc: string
+          decided_by: string | null
+          decided_datetime_utc: string | null
+          env: string
+          goal_metric: Json
+          hypothesis: string
+          id: string
+          ops_run_id: string | null
+          result: Json | null
+          status: string
+          study_id: number | null
+          verdict: string | null
+        }
+        Insert: {
+          created_datetime_utc?: string
+          decided_by?: string | null
+          decided_datetime_utc?: string | null
+          env?: string
+          goal_metric?: Json
+          hypothesis: string
+          id?: string
+          ops_run_id?: string | null
+          result?: Json | null
+          status?: string
+          study_id?: number | null
+          verdict?: string | null
+        }
+        Update: {
+          created_datetime_utc?: string
+          decided_by?: string | null
+          decided_datetime_utc?: string | null
+          env?: string
+          goal_metric?: Json
+          hypothesis?: string
+          id?: string
+          ops_run_id?: string | null
+          result?: Json | null
+          status?: string
+          study_id?: number | null
+          verdict?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "experiments_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "experiments_ops_run_id_fkey"
+            columns: ["ops_run_id"]
+            isOneToOne: false
+            referencedRelation: "ops_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      humor_flavor_favorites: {
+        Row: {
+          comment: string | null
+          created_datetime_utc: string
+          flavor_id: number
+          id: number
+          is_favorite: boolean
+          modified_datetime_utc: string | null
+          profile_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_datetime_utc?: string
+          flavor_id: number
+          id?: never
+          is_favorite?: boolean
+          modified_datetime_utc?: string | null
+          profile_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_datetime_utc?: string
+          flavor_id?: number
+          id?: never
+          is_favorite?: boolean
+          modified_datetime_utc?: string | null
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "humor_flavor_favorites_flavor_id_fkey"
+            columns: ["flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "humor_flavor_favorites_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       humor_flavor_mix: {
         Row: {
           caption_count: number
@@ -885,6 +1502,45 @@ export type Database = {
           {
             foreignKeyName: "humor_flavor_mix_modified_by_user_id_fkey"
             columns: ["modified_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      humor_flavor_notes: {
+        Row: {
+          body: string
+          created_datetime_utc: string
+          flavor_id: number
+          id: number
+          profile_id: string
+        }
+        Insert: {
+          body: string
+          created_datetime_utc?: string
+          flavor_id: number
+          id?: never
+          profile_id: string
+        }
+        Update: {
+          body?: string
+          created_datetime_utc?: string
+          flavor_id?: number
+          id?: never
+          profile_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "humor_flavor_notes_flavor_id_fkey"
+            columns: ["flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "humor_flavor_notes_profile_id_fkey"
+            columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -947,6 +1603,7 @@ export type Database = {
           humor_flavor_id: number
           humor_flavor_step_type_id: number
           id: number
+          is_hidden: boolean
           llm_input_type_id: number
           llm_model_id: number
           llm_output_type_id: number
@@ -964,6 +1621,7 @@ export type Database = {
           humor_flavor_id: number
           humor_flavor_step_type_id: number
           id?: number
+          is_hidden?: boolean
           llm_input_type_id: number
           llm_model_id: number
           llm_output_type_id: number
@@ -981,6 +1639,7 @@ export type Database = {
           humor_flavor_id?: number
           humor_flavor_step_type_id?: number
           id?: number
+          is_hidden?: boolean
           llm_input_type_id?: number
           llm_model_id?: number
           llm_output_type_id?: number
@@ -1195,18 +1854,334 @@ export type Database = {
           },
         ]
       }
+      image_content_assets: {
+        Row: {
+          created_at: string
+          id: string
+          image_host: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          source_sha256: string
+          status: string
+          storage_key: string | null
+          stored_sha256: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_host: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          source_sha256: string
+          status: string
+          storage_key?: string | null
+          stored_sha256?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_host?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          source_sha256?: string
+          status?: string
+          storage_key?: string | null
+          stored_sha256?: string | null
+        }
+        Relationships: []
+      }
+      image_content_hashes: {
+        Row: {
+          asset_id: string
+          image_id: string
+          image_url: string
+        }
+        Insert: {
+          asset_id: string
+          image_id: string
+          image_url: string
+        }
+        Update: {
+          asset_id?: string
+          image_id?: string
+          image_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "image_content_hashes_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "image_content_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_content_hashes_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: true
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      image_humor_potential_prompts: {
+        Row: {
+          created_by_client_id: string | null
+          created_by_user_id: string | null
+          created_datetime_utc: string
+          description: string | null
+          id: string
+          is_active: boolean
+          llm_model_id: number
+          llm_temperature: number
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
+          modified_datetime_utc: string
+          name: string
+          system_prompt: string
+          user_prompt: string
+        }
+        Insert: {
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          llm_model_id: number
+          llm_temperature?: number
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          name: string
+          system_prompt: string
+          user_prompt: string
+        }
+        Update: {
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          llm_model_id?: number
+          llm_temperature?: number
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          name?: string
+          system_prompt?: string
+          user_prompt?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "image_humor_potential_prompts_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_prompts_created_by_user_id_fkey"
+            columns: ["created_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_prompts_llm_model_id_fkey"
+            columns: ["llm_model_id"]
+            isOneToOne: false
+            referencedRelation: "llm_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_prompts_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_prompts_modified_by_user_id_fkey"
+            columns: ["modified_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      image_humor_potential_scores: {
+        Row: {
+          created_by_client_id: string | null
+          created_by_user_id: string | null
+          created_datetime_utc: string
+          id: string
+          image_id: string
+          llm_model_id: number
+          llm_prompt_id: string | null
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
+          modified_datetime_utc: string
+          score: number
+          score_primary_signal: string | null
+          score_reasoning: string | null
+        }
+        Insert: {
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          id?: string
+          image_id: string
+          llm_model_id: number
+          llm_prompt_id?: string | null
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          score: number
+          score_primary_signal?: string | null
+          score_reasoning?: string | null
+        }
+        Update: {
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
+          created_datetime_utc?: string
+          id?: string
+          image_id?: string
+          llm_model_id?: number
+          llm_prompt_id?: string | null
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
+          modified_datetime_utc?: string
+          score?: number
+          score_primary_signal?: string | null
+          score_reasoning?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "image_humor_potential_scores_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_scores_llm_model_id_fkey"
+            columns: ["llm_model_id"]
+            isOneToOne: false
+            referencedRelation: "llm_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_humor_potential_scores_llm_prompt_id_fkey"
+            columns: ["llm_prompt_id"]
+            isOneToOne: false
+            referencedRelation: "image_humor_potential_prompts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      image_pipeline: {
+        Row: {
+          account_id: number
+          created_at: string
+          id: number
+          media_type: string
+          media_url: number
+          post_id: number
+          post_url: string
+        }
+        Insert: {
+          account_id: number
+          created_at?: string
+          id?: number
+          media_type: string
+          media_url: number
+          post_id: number
+          post_url: string
+        }
+        Update: {
+          account_id?: number
+          created_at?: string
+          id?: number
+          media_type?: string
+          media_url?: number
+          post_id?: number
+          post_url?: string
+        }
+        Relationships: []
+      }
+      image_reaction_profiles: {
+        Row: {
+          created_datetime_utc: string
+          humor_flavor_id: number
+          id: number
+          image_id: string
+          modified_datetime_utc: string
+          profile_id: string | null
+          prompt_hash: string
+          search_card: Json | null
+          step_outputs: Json
+        }
+        Insert: {
+          created_datetime_utc?: string
+          humor_flavor_id: number
+          id?: never
+          image_id: string
+          modified_datetime_utc?: string
+          profile_id?: string | null
+          prompt_hash: string
+          search_card?: Json | null
+          step_outputs?: Json
+        }
+        Update: {
+          created_datetime_utc?: string
+          humor_flavor_id?: number
+          id?: never
+          image_id?: string
+          modified_datetime_utc?: string
+          profile_id?: string | null
+          prompt_hash?: string
+          search_card?: Json | null
+          step_outputs?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "image_reaction_profiles_humor_flavor_id_fkey"
+            columns: ["humor_flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_reaction_profiles_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "image_reaction_profiles_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       images: {
         Row: {
           additional_context: string | null
           celebrity_recognition: string | null
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           embedding: string | null
           id: string
           image_description: string | null
           is_common_use: boolean | null
           is_public: boolean | null
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           profile_id: string | null
           url: string | null
@@ -1214,14 +2189,16 @@ export type Database = {
         Insert: {
           additional_context?: string | null
           celebrity_recognition?: string | null
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           embedding?: string | null
           id?: string
           image_description?: string | null
           is_common_use?: boolean | null
           is_public?: boolean | null
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           profile_id?: string | null
           url?: string | null
@@ -1229,25 +2206,41 @@ export type Database = {
         Update: {
           additional_context?: string | null
           celebrity_recognition?: string | null
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           embedding?: string | null
           id?: string
           image_description?: string | null
           is_common_use?: boolean | null
           is_public?: boolean | null
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           profile_id?: string | null
           url?: string | null
         }
         Relationships: [
           {
+            foreignKeyName: "images_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "images_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "images_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "images_modified_by_user_id_fkey"
@@ -1325,27 +2318,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      lexicon_clusters: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: number
-          name: string
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: number
-          name: string
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: number
-          name?: string
-        }
-        Relationships: []
       }
       link_redirects: {
         Row: {
@@ -1449,7 +2421,8 @@ export type Database = {
       llm_model_responses: {
         Row: {
           caption_request_id: number
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           humor_flavor_id: number
           humor_flavor_step_id: number | null
@@ -1460,14 +2433,16 @@ export type Database = {
           llm_system_prompt: string
           llm_temperature: number | null
           llm_user_prompt: string
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           processing_time_seconds: number
-          profile_id: string
+          profile_id: string | null
         }
         Insert: {
           caption_request_id: number
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           humor_flavor_id: number
           humor_flavor_step_id?: number | null
@@ -1478,14 +2453,16 @@ export type Database = {
           llm_system_prompt: string
           llm_temperature?: number | null
           llm_user_prompt: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           processing_time_seconds: number
-          profile_id: string
+          profile_id?: string | null
         }
         Update: {
           caption_request_id?: number
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           humor_flavor_id?: number
           humor_flavor_step_id?: number | null
@@ -1496,10 +2473,11 @@ export type Database = {
           llm_system_prompt?: string
           llm_temperature?: number | null
           llm_user_prompt?: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           processing_time_seconds?: number
-          profile_id?: string
+          profile_id?: string | null
         }
         Relationships: [
           {
@@ -1508,6 +2486,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "caption_requests"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "llm_model_responses_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "llm_model_responses_created_by_user_id_fkey"
@@ -1543,6 +2528,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "llm_prompt_chains"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "llm_model_responses_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "llm_model_responses_modified_by_user_id_fkey"
@@ -1666,26 +2658,32 @@ export type Database = {
       llm_prompt_chains: {
         Row: {
           caption_request_id: number
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           id: number
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
         }
         Insert: {
           caption_request_id: number
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
         }
         Update: {
           caption_request_id?: number
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
         }
         Relationships: [
@@ -1697,11 +2695,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "llm_prompt_chains_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "llm_prompt_chains_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "llm_prompt_chains_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "llm_prompt_chains_modified_by_user_id_fkey"
@@ -1866,6 +2878,324 @@ export type Database = {
           },
         ]
       }
+      nonchalant_api_endpoints: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: number
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: never
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: never
+        }
+        Relationships: []
+      }
+      nonchalant_api_http_methods: {
+        Row: {
+          created_at: string
+          id: number
+          method: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          method: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          method?: string
+        }
+        Relationships: []
+      }
+      nonchalant_api_logs: {
+        Row: {
+          api_endpoint_id: number
+          api_http_method_id: number
+          auth_client_id: number
+          created_at: string
+          id: number
+          request_body: Json | null
+          response_body: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          api_endpoint_id: number
+          api_http_method_id: number
+          auth_client_id: number
+          created_at?: string
+          id?: never
+          request_body?: Json | null
+          response_body?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          api_endpoint_id?: number
+          api_http_method_id?: number
+          auth_client_id?: number
+          created_at?: string
+          id?: never
+          request_body?: Json | null
+          response_body?: Json | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nonchalant_api_logs_api_endpoint_id_fkey"
+            columns: ["api_endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "nonchalant_api_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonchalant_api_logs_api_http_method_id_fkey"
+            columns: ["api_http_method_id"]
+            isOneToOne: false
+            referencedRelation: "nonchalant_api_http_methods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nonchalant_api_logs_auth_client_id_fkey"
+            columns: ["auth_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_run_images: {
+        Row: {
+          captions: Json | null
+          error: string | null
+          final_output: string | null
+          finished_datetime_utc: string | null
+          id: string
+          image_id: string | null
+          image_url: string | null
+          ops_run_id: string
+          outputs: Json
+          position: number
+          started_datetime_utc: string
+          status: string
+        }
+        Insert: {
+          captions?: Json | null
+          error?: string | null
+          final_output?: string | null
+          finished_datetime_utc?: string | null
+          id?: string
+          image_id?: string | null
+          image_url?: string | null
+          ops_run_id: string
+          outputs?: Json
+          position?: number
+          started_datetime_utc?: string
+          status?: string
+        }
+        Update: {
+          captions?: Json | null
+          error?: string | null
+          final_output?: string | null
+          finished_datetime_utc?: string | null
+          id?: string
+          image_id?: string | null
+          image_url?: string | null
+          ops_run_id?: string
+          outputs?: Json
+          position?: number
+          started_datetime_utc?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_run_images_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_run_images_ops_run_id_fkey"
+            columns: ["ops_run_id"]
+            isOneToOne: false
+            referencedRelation: "ops_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_run_steps: {
+        Row: {
+          branch_index: number | null
+          branch_label: string | null
+          created_datetime_utc: string
+          duration_ms: number | null
+          error: string | null
+          humor_flavor_step_id: number | null
+          id: string
+          include_image: boolean | null
+          llm_temperature: number | null
+          op_key: string
+          op_title: string | null
+          ops_run_id: string
+          ops_run_image_id: string
+          output: string | null
+          position: number
+          prior_outputs: Json | null
+          provider_model_id: string | null
+          step_order_by: number | null
+          system_prompt: string | null
+          user_prompt: string | null
+        }
+        Insert: {
+          branch_index?: number | null
+          branch_label?: string | null
+          created_datetime_utc?: string
+          duration_ms?: number | null
+          error?: string | null
+          humor_flavor_step_id?: number | null
+          id?: string
+          include_image?: boolean | null
+          llm_temperature?: number | null
+          op_key: string
+          op_title?: string | null
+          ops_run_id: string
+          ops_run_image_id: string
+          output?: string | null
+          position?: number
+          prior_outputs?: Json | null
+          provider_model_id?: string | null
+          step_order_by?: number | null
+          system_prompt?: string | null
+          user_prompt?: string | null
+        }
+        Update: {
+          branch_index?: number | null
+          branch_label?: string | null
+          created_datetime_utc?: string
+          duration_ms?: number | null
+          error?: string | null
+          humor_flavor_step_id?: number | null
+          id?: string
+          include_image?: boolean | null
+          llm_temperature?: number | null
+          op_key?: string
+          op_title?: string | null
+          ops_run_id?: string
+          ops_run_image_id?: string
+          output?: string | null
+          position?: number
+          prior_outputs?: Json | null
+          provider_model_id?: string | null
+          step_order_by?: number | null
+          system_prompt?: string | null
+          user_prompt?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_run_steps_humor_flavor_step_id_fkey"
+            columns: ["humor_flavor_step_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavor_steps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_run_steps_ops_run_id_fkey"
+            columns: ["ops_run_id"]
+            isOneToOne: false
+            referencedRelation: "ops_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_run_steps_ops_run_image_id_fkey"
+            columns: ["ops_run_image_id"]
+            isOneToOne: false
+            referencedRelation: "ops_run_images"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_runs: {
+        Row: {
+          caption_count: number
+          export_json: Json | null
+          export_warning: string | null
+          finished_datetime_utc: string | null
+          flavor_slug: string | null
+          humor_flavor_id: number
+          id: string
+          image_count: number
+          label: string | null
+          profile_id: string | null
+          spec: Json
+          started_datetime_utc: string
+          status: string
+          study_image_set_id: number | null
+          study_image_set_slug: string | null
+        }
+        Insert: {
+          caption_count?: number
+          export_json?: Json | null
+          export_warning?: string | null
+          finished_datetime_utc?: string | null
+          flavor_slug?: string | null
+          humor_flavor_id: number
+          id?: string
+          image_count?: number
+          label?: string | null
+          profile_id?: string | null
+          spec?: Json
+          started_datetime_utc?: string
+          status?: string
+          study_image_set_id?: number | null
+          study_image_set_slug?: string | null
+        }
+        Update: {
+          caption_count?: number
+          export_json?: Json | null
+          export_warning?: string | null
+          finished_datetime_utc?: string | null
+          flavor_slug?: string | null
+          humor_flavor_id?: number
+          id?: string
+          image_count?: number
+          label?: string | null
+          profile_id?: string | null
+          spec?: Json
+          started_datetime_utc?: string
+          status?: string
+          study_image_set_id?: number | null
+          study_image_set_slug?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_runs_humor_flavor_id_fkey"
+            columns: ["humor_flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_runs_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_runs_study_image_set_id_fkey"
+            columns: ["study_image_set_id"]
+            isOneToOne: false
+            referencedRelation: "study_image_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       personalities: {
         Row: {
           created_by_user_id: string
@@ -1902,6 +3232,57 @@ export type Database = {
           {
             foreignKeyName: "personalities_modified_by_user_id_fkey"
             columns: ["modified_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      photo_caption_jobs: {
+        Row: {
+          caption_ids: string[]
+          created_at: string
+          error_message: string | null
+          id: string
+          idempotency_key: string
+          image_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          caption_ids?: string[]
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          idempotency_key: string
+          image_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          caption_ids?: string[]
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          idempotency_key?: string
+          image_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_caption_jobs_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "photo_caption_jobs_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -2106,10 +3487,14 @@ export type Database = {
           id: string
           is_in_study: boolean
           is_matrix_admin: boolean
+          is_student_brain_member: boolean | null
           is_superadmin: boolean
           last_name: string | null
           modified_by_user_id: string
           modified_datetime_utc: string
+          notify_new_study_email: boolean | null
+          notify_new_study_phone_call: boolean | null
+          notify_new_study_sms: boolean | null
         }
         Insert: {
           created_by_user_id?: string
@@ -2119,10 +3504,14 @@ export type Database = {
           id: string
           is_in_study?: boolean
           is_matrix_admin?: boolean
+          is_student_brain_member?: boolean | null
           is_superadmin?: boolean
           last_name?: string | null
           modified_by_user_id?: string
           modified_datetime_utc?: string
+          notify_new_study_email?: boolean | null
+          notify_new_study_phone_call?: boolean | null
+          notify_new_study_sms?: boolean | null
         }
         Update: {
           created_by_user_id?: string
@@ -2132,10 +3521,14 @@ export type Database = {
           id?: string
           is_in_study?: boolean
           is_matrix_admin?: boolean
+          is_student_brain_member?: boolean | null
           is_superadmin?: boolean
           last_name?: string | null
           modified_by_user_id?: string
           modified_datetime_utc?: string
+          notify_new_study_email?: boolean | null
+          notify_new_study_phone_call?: boolean | null
+          notify_new_study_sms?: boolean | null
         }
         Relationships: [
           {
@@ -2148,6 +3541,236 @@ export type Database = {
           {
             foreignKeyName: "profiles_modified_by_user_id_fkey"
             columns: ["modified_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_study_import_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          image_host: string | null
+          request: Json
+          save_mode: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id: string
+          image_host?: string | null
+          request: Json
+          save_mode?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_host?: string | null
+          request?: Json
+          save_mode?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_study_import_jobs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quick_study_import_tasks: {
+        Row: {
+          attempts: number
+          available_at: string
+          created_at: string
+          dispatched_at: string | null
+          error: string | null
+          failure_acknowledged_at: string | null
+          id: string
+          image_id: string | null
+          image_url: string | null
+          job_id: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          replacement_result: string | null
+          rows: Json
+          source_image_id: string | null
+          source_url: string
+          status: string
+          target_image_id: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          dispatched_at?: string | null
+          error?: string | null
+          failure_acknowledged_at?: string | null
+          id?: string
+          image_id?: string | null
+          image_url?: string | null
+          job_id: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          replacement_result?: string | null
+          rows: Json
+          source_image_id?: string | null
+          source_url: string
+          status?: string
+          target_image_id?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          created_at?: string
+          dispatched_at?: string | null
+          error?: string | null
+          failure_acknowledged_at?: string | null
+          id?: string
+          image_id?: string | null
+          image_url?: string | null
+          job_id?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          replacement_result?: string | null
+          rows?: Json
+          source_image_id?: string | null
+          source_url?: string
+          status?: string
+          target_image_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quick_study_import_tasks_image_id_fkey"
+            columns: ["image_id"]
+            isOneToOne: false
+            referencedRelation: "images"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quick_study_import_tasks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "quick_study_import_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reaction_joke_shares: {
+        Row: {
+          created_datetime_utc: string
+          flavor_id: number
+          hearted_count: number
+          id: string
+          moment_count: number
+          persona: string
+          profile_id: string
+          snapshot: Json
+        }
+        Insert: {
+          created_datetime_utc?: string
+          flavor_id: number
+          hearted_count?: number
+          id: string
+          moment_count?: number
+          persona: string
+          profile_id: string
+          snapshot: Json
+        }
+        Update: {
+          created_datetime_utc?: string
+          flavor_id?: number
+          hearted_count?: number
+          id?: string
+          moment_count?: number
+          persona?: string
+          profile_id?: string
+          snapshot?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reaction_joke_shares_flavor_id_fkey"
+            columns: ["flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reaction_joke_shares_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reaction_joke_workshops: {
+        Row: {
+          analysis: Json | null
+          created_datetime_utc: string
+          flavor_id: number
+          hearted: Json
+          id: string
+          joke: string
+          joke_key: string
+          messages: Json
+          model: string | null
+          modified_datetime_utc: string
+          moment: string
+          persona: string
+          profile_id: string
+          reasoning_effort: string | null
+        }
+        Insert: {
+          analysis?: Json | null
+          created_datetime_utc?: string
+          flavor_id: number
+          hearted?: Json
+          id: string
+          joke: string
+          joke_key: string
+          messages?: Json
+          model?: string | null
+          modified_datetime_utc?: string
+          moment: string
+          persona: string
+          profile_id: string
+          reasoning_effort?: string | null
+        }
+        Update: {
+          analysis?: Json | null
+          created_datetime_utc?: string
+          flavor_id?: number
+          hearted?: Json
+          id?: string
+          joke?: string
+          joke_key?: string
+          messages?: Json
+          model?: string | null
+          modified_datetime_utc?: string
+          moment?: string
+          persona?: string
+          profile_id?: string
+          reasoning_effort?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reaction_joke_workshops_flavor_id_fkey"
+            columns: ["flavor_id"]
+            isOneToOne: false
+            referencedRelation: "humor_flavors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reaction_joke_workshops_profile_id_fkey"
+            columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -2191,6 +3814,20 @@ export type Database = {
             columns: ["caption_id"]
             isOneToOne: false
             referencedRelation: "captions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_captions_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reported_captions_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
             referencedColumns: ["id"]
           },
           {
@@ -2325,6 +3962,20 @@ export type Database = {
             foreignKeyName: "screenshots_caption_id_fkey"
             columns: ["caption_id"]
             isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screenshots_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "screenshots_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
             referencedRelation: "v_richest_image_dedup"
             referencedColumns: ["caption_id"]
           },
@@ -2439,6 +4090,20 @@ export type Database = {
             foreignKeyName: "shares_caption_id_fkey"
             columns: ["caption_id"]
             isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shares_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shares_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
             referencedRelation: "v_richest_image_dedup"
             referencedColumns: ["caption_id"]
           },
@@ -2472,48 +4137,47 @@ export type Database = {
           },
         ]
       }
-      sidechat_posts: {
+      sidechat_clusterings: {
         Row: {
-          content: string | null
-          created_by_user_id: string
+          created_by_email: string | null
           created_datetime_utc: string
           id: string
-          like_count: number
-          modified_by_user_id: string
-          modified_datetime_utc: string
-          post_datetime_utc: string
+          mode: string
+          name: string
+          payload: Json
+          post_count: number
+          profile_id: string | null
+          window_days: number
+          window_start_utc: string | null
         }
         Insert: {
-          content?: string | null
-          created_by_user_id?: string
-          created_datetime_utc?: string
-          id: string
-          like_count?: number
-          modified_by_user_id?: string
-          modified_datetime_utc?: string
-          post_datetime_utc: string
-        }
-        Update: {
-          content?: string | null
-          created_by_user_id?: string
+          created_by_email?: string | null
           created_datetime_utc?: string
           id?: string
-          like_count?: number
-          modified_by_user_id?: string
-          modified_datetime_utc?: string
-          post_datetime_utc?: string
+          mode?: string
+          name: string
+          payload?: Json
+          post_count?: number
+          profile_id?: string | null
+          window_days: number
+          window_start_utc?: string | null
+        }
+        Update: {
+          created_by_email?: string | null
+          created_datetime_utc?: string
+          id?: string
+          mode?: string
+          name?: string
+          payload?: Json
+          post_count?: number
+          profile_id?: string | null
+          window_days?: number
+          window_start_utc?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "sidechat_posts_created_by_user_id_fkey"
-            columns: ["created_by_user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sidechat_posts_modified_by_user_id_fkey"
-            columns: ["modified_by_user_id"]
+            foreignKeyName: "sidechat_clusterings_profile_id_fkey"
+            columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -2522,48 +4186,71 @@ export type Database = {
       }
       studies: {
         Row: {
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           description: string | null
           end_datetime_utc: string | null
           id: number
           is_hidden: boolean
-          modified_by_user_id: string
+          is_private: boolean
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           slug: string | null
           start_datetime_utc: string | null
         }
         Insert: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           description?: string | null
           end_datetime_utc?: string | null
           id?: number
           is_hidden?: boolean
-          modified_by_user_id?: string
+          is_private?: boolean
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           slug?: string | null
           start_datetime_utc?: string | null
         }
         Update: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           description?: string | null
           end_datetime_utc?: string | null
           id?: number
           is_hidden?: boolean
-          modified_by_user_id?: string
+          is_private?: boolean
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           slug?: string | null
           start_datetime_utc?: string | null
         }
         Relationships: [
           {
+            foreignKeyName: "studies_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "studies_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "studies_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "studies_modified_by_user_id_fkey"
@@ -2577,28 +4264,34 @@ export type Database = {
       study_caption_mappings: {
         Row: {
           caption_id: string
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           id: number
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           study_id: number
         }
         Insert: {
           caption_id: string
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           study_id: number
         }
         Update: {
           caption_id?: string
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           study_id?: number
         }
@@ -2614,8 +4307,29 @@ export type Database = {
             foreignKeyName: "study_caption_mappings_caption_id_fkey"
             columns: ["caption_id"]
             isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_mappings_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_mappings_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
             referencedRelation: "v_richest_image_dedup"
             referencedColumns: ["caption_id"]
+          },
+          {
+            foreignKeyName: "study_caption_mappings_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "study_caption_mappings_created_by_user_id_fkey"
@@ -2623,6 +4337,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_mappings_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "study_caption_mappings_modified_by_user_id_fkey"
@@ -2636,6 +4357,95 @@ export type Database = {
             columns: ["study_id"]
             isOneToOne: false
             referencedRelation: "studies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_caption_navigation_events: {
+        Row: {
+          caption_id: string
+          client_event_id: string
+          created_by_user_id: string
+          created_datetime_utc: string
+          id: number
+          input_method: Database["public"]["Enums"]["study_vote_input_method"]
+          profile_id: string
+          session_id: string | null
+          study_caption_mapping_id: number | null
+          time_to_next_caption_ms: number
+        }
+        Insert: {
+          caption_id: string
+          client_event_id: string
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          input_method: Database["public"]["Enums"]["study_vote_input_method"]
+          profile_id: string
+          session_id?: string | null
+          study_caption_mapping_id?: number | null
+          time_to_next_caption_ms: number
+        }
+        Update: {
+          caption_id?: string
+          client_event_id?: string
+          created_by_user_id?: string
+          created_datetime_utc?: string
+          id?: number
+          input_method?: Database["public"]["Enums"]["study_vote_input_method"]
+          profile_id?: string
+          session_id?: string | null
+          study_caption_mapping_id?: number | null
+          time_to_next_caption_ms?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_caption_navigation_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "captions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_richest_image_dedup"
+            referencedColumns: ["caption_id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_created_by_user_id_fkey"
+            columns: ["created_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_navigation_events_study_caption_mapping_id_fkey"
+            columns: ["study_caption_mapping_id"]
+            isOneToOne: false
+            referencedRelation: "study_caption_mappings"
             referencedColumns: ["id"]
           },
         ]
@@ -2692,6 +4502,20 @@ export type Database = {
             foreignKeyName: "study_caption_vote_events_caption_id_fkey"
             columns: ["caption_id"]
             isOneToOne: false
+            referencedRelation: "v_caption_controversy"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_vote_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
+            referencedRelation: "v_caption_trending_week"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_caption_vote_events_caption_id_fkey"
+            columns: ["caption_id"]
+            isOneToOne: false
             referencedRelation: "v_richest_image_dedup"
             referencedColumns: ["caption_id"]
           },
@@ -2720,33 +4544,46 @@ export type Database = {
       }
       study_image_set_image_mappings: {
         Row: {
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           id: number
           image_id: string
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           study_image_set_id: number
         }
         Insert: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
           image_id: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           study_image_set_id: number
         }
         Update: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           id?: number
           image_id?: string
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           study_image_set_id?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "study_image_set_image_mappings_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
           {
             foreignKeyName: "study_image_set_image_mappings_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
@@ -2760,6 +4597,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "images"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_image_set_image_mappings_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
           },
           {
             foreignKeyName: "study_image_set_image_mappings_modified_by_user_id_fkey"
@@ -2779,33 +4623,46 @@ export type Database = {
       }
       study_image_sets: {
         Row: {
-          created_by_user_id: string
+          created_by_client_id: string | null
+          created_by_user_id: string | null
           created_datetime_utc: string
           description: string | null
           id: number
-          modified_by_user_id: string
+          modified_by_client_id: string | null
+          modified_by_user_id: string | null
           modified_datetime_utc: string
           slug: string
         }
         Insert: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           description?: string | null
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           slug: string
         }
         Update: {
-          created_by_user_id?: string
+          created_by_client_id?: string | null
+          created_by_user_id?: string | null
           created_datetime_utc?: string
           description?: string | null
           id?: number
-          modified_by_user_id?: string
+          modified_by_client_id?: string | null
+          modified_by_user_id?: string | null
           modified_datetime_utc?: string
           slug?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "study_image_sets_created_by_client_id_fkey"
+            columns: ["created_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
           {
             foreignKeyName: "study_image_sets_created_by_user_id_fkey"
             columns: ["created_by_user_id"]
@@ -2814,10 +4671,56 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "study_image_sets_modified_by_client_id_fkey"
+            columns: ["modified_by_client_id"]
+            isOneToOne: false
+            referencedRelation: "auth_clients"
+            referencedColumns: ["client_id"]
+          },
+          {
             foreignKeyName: "study_image_sets_modified_by_user_id_fkey"
             columns: ["modified_by_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_participations: {
+        Row: {
+          completion_stats: Json | null
+          ended_at: string | null
+          profile_id: string
+          started_at: string
+          study_id: number
+        }
+        Insert: {
+          completion_stats?: Json | null
+          ended_at?: string | null
+          profile_id: string
+          started_at?: string
+          study_id: number
+        }
+        Update: {
+          completion_stats?: Json | null
+          ended_at?: string | null
+          profile_id?: string
+          started_at?: string
+          study_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_participations_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_participations_study_id_fkey"
+            columns: ["study_id"]
+            isOneToOne: false
+            referencedRelation: "studies"
             referencedColumns: ["id"]
           },
         ]
@@ -3217,39 +5120,6 @@ export type Database = {
           },
         ]
       }
-      user_feedback: {
-        Row: {
-          created_at: string | null
-          id: string
-          page: string | null
-          rating: number | null
-          suggestions: string | null
-          user_id: string | null
-          what_was_confusing: string | null
-          what_worked: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          page?: string | null
-          rating?: number | null
-          suggestions?: string | null
-          user_id?: string | null
-          what_was_confusing?: string | null
-          what_worked?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          page?: string | null
-          rating?: number | null
-          suggestions?: string | null
-          user_id?: string | null
-          what_was_confusing?: string | null
-          what_worked?: string | null
-        }
-        Relationships: []
-      }
       whitelist_email_addresses: {
         Row: {
           created_by_user_id: string
@@ -3294,6 +5164,44 @@ export type Database = {
       }
     }
     Views: {
+      experiment_scorecards: {
+        Row: {
+          down: number | null
+          experiment_id: string | null
+          funny_rate: number | null
+          goal_metric: Json | null
+          hypothesis: string | null
+          n_captions: number | null
+          status: string | null
+          target: number | null
+          target_met: boolean | null
+          up: number | null
+          voters: number | null
+          votes_are_study_only: boolean | null
+        }
+        Relationships: []
+      }
+      v_caption_controversy: {
+        Row: {
+          content: string | null
+          controversy_score: number | null
+          dislikes: number | null
+          id: string | null
+          image_url: string | null
+          likes: number | null
+          total_votes: number | null
+        }
+        Relationships: []
+      }
+      v_caption_trending_week: {
+        Row: {
+          content: string | null
+          id: string | null
+          image_url: string | null
+          vote_count: number | null
+        }
+        Relationships: []
+      }
       v_richest_image_dedup: {
         Row: {
           caption_id: string | null
@@ -3313,7 +5221,21 @@ export type Database = {
       }
     }
     Functions: {
-      api_humor_flavor_stats_payload: { Args: never; Returns: Json }
+      acknowledge_external_image_replacement_failures: {
+        Args: { p_before: string; p_user_id: string }
+        Returns: number
+      }
+      admin_get_caption_job: { Args: { p_job_id: string }; Returns: Json }
+      admin_list_caption_jobs: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_since?: string
+          p_status?: string
+        }
+        Returns: Json
+      }
       can_access_caption:
         | {
             Args: { target_caption_id: string }
@@ -3348,22 +5270,144 @@ export type Database = {
         Args: { check_image_id: string; check_profile_id: string }
         Returns: boolean
       }
+      checkpoint_caption_generation_task: {
+        Args: {
+          p_captions?: string[]
+          p_lease_token: string
+          p_output: string
+          p_task_id: string
+        }
+        Returns: boolean
+      }
+      claim_caption_generation_task: {
+        Args: { p_task_id: string }
+        Returns: Json
+      }
+      claim_image_content_upload: {
+        Args: { p_image_host: string; p_sha256: string }
+        Returns: Json
+      }
+      claim_quick_study_import_task: {
+        Args: { p_task_id: string }
+        Returns: Json
+      }
       cleanup_expired_invitations: { Args: never; Returns: undefined }
-      get_daily_activity: {
-        Args: { days_count?: number }
+      dispatch_caption_generation_tasks: {
+        Args: { p_job_id?: string }
         Returns: {
-          count: number
-          date: string
+          task_id: string
         }[]
       }
-      get_top_contributors: {
-        Args: { limit_count?: number }
+      dispatch_quick_study_import_tasks: {
+        Args: { p_job_id?: string }
         Returns: {
-          count: number
-          name: string
+          task_id: string
         }[]
       }
-      get_total_likes: { Args: never; Returns: number }
+      end_study:
+        | {
+            Args: { p_study_id: number }
+            Returns: {
+              completion_stats: Json | null
+              ended_at: string | null
+              profile_id: string
+              started_at: string
+              study_id: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "study_participations"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+        | {
+            Args: { p_completion_stats: Json; p_study_id: number }
+            Returns: {
+              completion_stats: Json | null
+              ended_at: string | null
+              profile_id: string
+              started_at: string
+              study_id: number
+            }
+            SetofOptions: {
+              from: "*"
+              to: "study_participations"
+              isOneToOne: true
+              isSetofReturn: false
+            }
+          }
+      fail_caption_generation_task: {
+        Args: {
+          p_error: string
+          p_lease_token: string
+          p_retryable: boolean
+          p_task_id: string
+        }
+        Returns: undefined
+      }
+      fail_quick_study_import_task: {
+        Args: {
+          p_error: string
+          p_lease_token: string
+          p_retryable: boolean
+          p_task_id: string
+        }
+        Returns: undefined
+      }
+      find_image_content_duplicate: {
+        Args: {
+          p_client_id: string
+          p_image_host: string
+          p_is_common_use: boolean
+          p_sha256: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      find_ready_image_content_asset: {
+        Args: { p_image_host: string; p_sha256: string }
+        Returns: Json
+      }
+      finish_external_image_replacement: {
+        Args: {
+          p_image_host: string
+          p_image_url: string
+          p_lease_token: string
+          p_task_id: string
+        }
+        Returns: boolean
+      }
+      finish_image_content_upload: {
+        Args: {
+          p_asset_id: string
+          p_lease_token: string
+          p_storage_key: string
+          p_stored_sha256: string
+        }
+        Returns: boolean
+      }
+      finish_quick_study_import_task: {
+        Args: {
+          p_image_host: string
+          p_image_id: string
+          p_lease_token: string
+          p_task_id: string
+        }
+        Returns: boolean
+      }
+      get_caption_generation_job: {
+        Args: { p_client_id: string; p_job_id: string; p_user_id: string }
+        Returns: Json
+      }
+      get_legacy_quick_study_import_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: Json
+      }
+      get_quick_study_import_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: Json
+      }
       increment_link_visit_count: {
         Args: { link_slug: string }
         Returns: undefined
@@ -3385,6 +5429,16 @@ export type Database = {
         | { Args: { category_id: number; img_id: string }; Returns: boolean }
         | { Args: { category_id: number; img_id: string }; Returns: boolean }
         | { Args: { category_id: number; img_id: string }; Returns: boolean }
+      list_external_image_replacement_jobs: {
+        Args: {
+          p_limit?: number
+          p_mine?: boolean
+          p_offset?: number
+          p_status?: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       match_community_contexts: {
         Args: {
           match_count: number
@@ -3398,7 +5452,87 @@ export type Database = {
           text: string
         }[]
       }
+      publish_photo_caption: {
+        Args: { p_caption_id: string; p_image_url?: string }
+        Returns: boolean
+      }
+      receive_telnyx_phone_event: {
+        Args: {
+          raw_payload: string
+          signature: string
+          signed_timestamp: string
+        }
+        Returns: Json
+      }
+      release_image_content_upload: {
+        Args: { p_asset_id: string; p_lease_token: string }
+        Returns: undefined
+      }
+      retry_external_image_replacement_job: {
+        Args: { p_task_id: string; p_user_id: string }
+        Returns: Json
+      }
+      retry_quick_study_import_job: {
+        Args: { p_job_id: string; p_user_id: string }
+        Returns: number
+      }
+      save_quick_study_import: {
+        Args: {
+          p_image_host: string
+          p_job_id: string
+          p_request: Json
+          p_tasks: Json
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      select_random_images: {
+        Args: { limit_count?: number }
+        Returns: {
+          id: string
+          url: string
+        }[]
+      }
       smart_deactivate_news: { Args: never; Returns: undefined }
+      start_study: {
+        Args: { p_study_id: number }
+        Returns: {
+          completion_stats: Json | null
+          ended_at: string | null
+          profile_id: string
+          started_at: string
+          study_id: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_participations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      submit_caption_generation_job: {
+        Args: {
+          p_client_id: string
+          p_idempotency_key: string
+          p_request: Json
+          p_tasks: Json
+          p_user_id: string
+        }
+        Returns: string
+      }
+      submit_quick_study_import_job: {
+        Args: {
+          p_job_id: string
+          p_request: Json
+          p_tasks: Json
+          p_user_id: string
+        }
+        Returns: string
+      }
+      valid_study_completion_stats: {
+        Args: { p_stats: Json }
+        Returns: boolean
+      }
     }
     Enums: {
       study_vote_input_method: "button" | "swipe" | "keyboard" | "unknown"
@@ -3424,12 +5558,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3453,11 +5587,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3478,11 +5612,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3503,11 +5637,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3520,11 +5654,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

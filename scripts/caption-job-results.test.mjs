@@ -45,6 +45,8 @@ function loadPage({ rows = [caption()], currentUser = user, currentSession = ses
   }
   const exports = {}
   const mocks = {
+    '@/lib/stored-photo-url': { resolveStoredPhotoUrl: async (_client, url) => url },
+    '@/lib/photo-caption-jobs': { photoJobUpdate: job => job },
     '@/utils/supabase/server': { createClient: async () => { clients++; return supabase } },
     '@/app/image/[imageId]/captions/image-captions-page-client': {
       ImageCaptionsPageClient: () => null,

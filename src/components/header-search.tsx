@@ -93,13 +93,13 @@ export function HeaderSearch() {
         onChange={(event) => setDraft({ routeKey, value: event.target.value })}
         placeholder="Search"
         autoComplete="off"
+        enterKeyHint="search"
         maxLength={GALLERY_SEARCH_MAX_LENGTH}
         disabled={isPending}
         aria-describedby="header-search-help"
       />
       <span id="header-search-help" className="sr-only">
-        Enter a word or phrase, then press Enter or Search to find matching
-        captions.
+        Enter a word or phrase, then press Enter to find matching captions.
       </span>
       {(text || activeSearch) && (
         <button
@@ -112,23 +112,9 @@ export function HeaderSearch() {
           <X size={18} aria-hidden="true" />
         </button>
       )}
-      <button
-        type="submit"
-        className="app-search-submit"
-        aria-label={isPending ? "Searching captions" : "Search captions"}
-        disabled={isPending}
-      >
-        {isPending ? (
-          <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
-        ) : (
-          <Search
-            size={18}
-            className="app-search-submit-icon"
-            aria-hidden="true"
-          />
-        )}
-        <span>{isPending ? "Searching…" : "Search"}</span>
-      </button>
+      {isPending && (
+        <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
+      )}
       <span className="sr-only" role="status" aria-live="polite">
         {isPending ? "Searching captions…" : ""}
       </span>

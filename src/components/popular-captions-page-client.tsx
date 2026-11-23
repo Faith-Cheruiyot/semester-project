@@ -382,7 +382,7 @@ export default function PopularCaptionsPageClient({
         <span className="arcade-cloud arcade-cloud-two" />
         <span className="arcade-cloud arcade-cloud-three" />
       </div>
-      <h1 className="arcade-stage-label">Caption gallery</h1>
+      <h1 className="sr-only">Captions</h1>
       <nav className="arcade-time-nav" aria-label="Caption time range">
         {filterOptions.map(({ key, label }) => (
           <Link

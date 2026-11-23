@@ -8,6 +8,7 @@ export type CaptionJobUpdate = {
   progress: { total: number; completed: number; failed: number;
     completedSteps: number; totalSteps: number }
   captionIds: string[]
+  errorMessage?: string
 }
 export type CaptionGenerationOptions = {
   signal?: AbortSignal
@@ -177,7 +178,8 @@ export async function runCaptionJob<T>(imageId: string, options: ClientOptions<T
     }
     if (job.status === 'failed' || job.captionIds.length === 0) {
       clear()
-      throw new Error('No captions could be generated for this image. Please try again.')
+      throw new Error(job.errorMessage
+        || 'No captions could be generated for this image. Please try again.')
     }
     // Keep the job reference if loading its captions fails, so retry never reruns the pipeline.
     const captions = await authenticated(current =>

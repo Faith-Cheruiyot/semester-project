@@ -47,6 +47,7 @@ function loadPage(rows = [], currentUser = user) {
   }
   const exports = {}
   const mocks = {
+    '@/lib/stored-photo-url': { resolveStoredPhotoUrl: async (_client, url) => url },
     '@/utils/supabase/server': { createClient: async () => supabase },
     './image-captions-page-client': { ImageCaptionsPageClient: () => null },
     'next/navigation': {

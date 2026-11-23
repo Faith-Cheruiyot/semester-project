@@ -1,4 +1,5 @@
 export function getCaptionApiBaseUrl(value: string | undefined): string {
+  if (value?.trim() === '/api') return '/api';
   if (!value?.trim()) {
     throw new Error("Photo uploads are temporarily unavailable. Please try again later.");
   }

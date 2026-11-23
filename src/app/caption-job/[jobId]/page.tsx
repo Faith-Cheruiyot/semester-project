@@ -6,6 +6,8 @@ import type { Caption } from '@/utils/types'
 import type { Database } from '@/types/supabase'
 import type { CaptionJobUpdate } from '@/utils/caption-job-client'
 import { ImageCaptionsPageClient } from '@/app/image/[imageId]/captions/image-captions-page-client'
+import { photoJobUpdate } from '@/lib/photo-caption-jobs'
+import { resolveStoredPhotoUrl } from '@/lib/stored-photo-url'
 
 type Props = { params: Promise<{ jobId: string }> }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -24,20 +26,29 @@ export default async function CaptionJobPage({ params }: Props) {
 
   const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL
   if (!apiUrl) throw new Error('API base URL is not defined.')
-  const response = await fetch(`${apiUrl.replace(/\/+$/, '')}/pipeline/caption-job/${jobId}`, {
+  const response = apiUrl === '/api' ? null : await fetch(
+    `${apiUrl.replace(/\/+$/, '')}/pipeline/caption-job/${jobId}`, {
     method: 'GET',
     cache: 'no-store',
     headers: { Authorization: `Bearer ${session.access_token}` },
     signal: AbortSignal.timeout(30_000),
   })
-  if (!response.ok) {
+  if (response && !response.ok) {
     await response.body?.cancel()
     if (response.status === 401) return redirect('/login')
     if (response.status === 403 || response.status === 404) return notFound()
     throw new Error('Unable to load this caption job. Please try again.')
   }
 
-  const job: CaptionJobUpdate = await response.json()
+  let job: CaptionJobUpdate
+  if (response) job = await response.json()
+  else {
+    const { data, error } = await supabase.from('photo_caption_jobs').select('*')
+      .eq('id', jobId).eq('user_id', user.id).maybeSingle()
+    if (error) throw new Error('Unable to load your captions. Please try again.')
+    if (!data) return notFound()
+    job = photoJobUpdate(data) as CaptionJobUpdate
+  }
   if (job?.jobId !== jobId
     || !['queued', 'running', 'completed', 'partially_completed', 'failed'].includes(job.status)
     || !Array.isArray(job.captionIds)
@@ -92,12 +103,14 @@ export default async function CaptionJobPage({ params }: Props) {
     .eq('id', imageId)
     .single()
   if (error || !image) return notFound()
+  const imageUrl = await resolveStoredPhotoUrl(supabase, image.url)
+  if (!imageUrl) return notFound()
 
   return (
     <ImageCaptionsPageClient
       key={jobId}
       imageId={image.id}
-      imageUrl={image.url}
+      imageUrl={imageUrl}
       isCommonUse={image.is_common_use}
       initialCaptions={initialCaptions}
     />
