@@ -3,6 +3,7 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/supabase'
 import type { Caption } from '@/utils/types'
+import { getCaptionApiBaseUrl } from '@/utils/caption-api-config'
 import {
   CaptionJobRequestError,
   runCaptionJob,
@@ -105,10 +106,7 @@ async function makeRequest<T>(
 
   assertNonAnonymousToken(token)
 
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL
-  if (!baseUrl) {
-    throw new Error('API base URL is not defined.')
-  }
+  const baseUrl = getCaptionApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL)
 
   const url = `${baseUrl}${endpoint}`
 
@@ -174,8 +172,7 @@ export async function generateCaptions(
   imageId: string,
   options: CaptionGenerationOptions = {}
 ): Promise<Caption[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL
-  if (!apiUrl) throw new Error('API base URL is not defined.')
+  const apiUrl = getCaptionApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL)
 
   return runCaptionJob(imageId, {
     ...options,

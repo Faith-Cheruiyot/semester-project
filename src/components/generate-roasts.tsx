@@ -496,15 +496,15 @@ export function GenerateRoasts({
         {!imagePreview && (
           <div className="w-full px-0">
             {/* Choose your own section */}
-            <div className="space-y-2 sm:space-y-3 md:space-y-4 mb-8 mt-4">
+            <section className="create-intro mb-8 mt-2">
+              <h1 className="text-2xl font-semibold tracking-tight">Create captions</h1>
+              <p className="mt-2 mb-6 text-sm text-muted-foreground">
+                Choose a photo to turn into captions, or start with one from the collection below.
+              </p>
               <div className="space-y-3 sm:space-y-4 md:space-y-5">
                 <div className="flex items-center gap-1 sm:gap-2 md:gap-3">
                   <Button
-                    className="flex-1 h-[36px] sm:h-[40px] md:h-[44px] bg-primary/10
-                               backdrop-blur-sm text-primary rounded-3xl hover:bg-primary/20
-                               transition-all duration-300 text-xs sm:text-sm md:text-base
-                               touch-manipulation border-2 border-primary/50
-                               hover:border-primary"
+                    className="flex-1 h-11 text-sm touch-manipulation"
                     onClick={() => {
                       const fileInput = document.querySelector(
                         'input[type="file"]'
@@ -535,11 +535,8 @@ export function GenerateRoasts({
                   </div>
 
                   <Button
-                    className="flex-1 h-[36px] sm:h-[40px] md:h-[44px] bg-primary/10
-                               backdrop-blur-sm text-primary rounded-3xl hover:bg-primary/20
-                               transition-all duration-300 text-xs sm:text-sm md:text-base
-                               touch-manipulation border-2 border-primary/50
-                               hover:border-primary"
+                    variant="outline"
+                    className="flex-1 h-11 text-sm touch-manipulation"
                     onClick={() => setIsUrlModalOpen(true)}
                   >
                     <div className="flex items-center gap-2">Enter Link</div>
@@ -556,7 +553,7 @@ export function GenerateRoasts({
                   />
                 </div>
               </div>
-            </div>
+            </section>
 
             {/* Tabs for "Start with a banger" and "Choose from your library" */}
             <div className="space-y-2 sm:space-y-3 md:space-y-4 mb-4">
@@ -569,7 +566,7 @@ export function GenerateRoasts({
                       : 'text-muted-foreground hover:text-primary/80'
                   }`}
                 >
-                  Start with a banger
+                  Photo collection
                 </button>
                 <button
                   onClick={() => setTab('library')}
@@ -579,7 +576,7 @@ export function GenerateRoasts({
                       : 'text-muted-foreground hover:text-primary/80'
                   }`}
                 >
-                  Choose from your library
+                  Your photos
                 </button>
               </div>
 

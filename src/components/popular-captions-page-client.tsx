@@ -27,7 +27,6 @@ import {
 } from "@/lib/caption-gallery";
 import { TOP_100_FILTER_HREFS } from "@/lib/top-100";
 import { buildCaptionShareUrl } from "@/utils/site-url";
-import { BrandImage } from "@/components/brand-image";
 import { CaptionSearchHighlight } from "@/components/caption-search-highlight";
 import {
   Tooltip,
@@ -383,7 +382,7 @@ export default function PopularCaptionsPageClient({
         <span className="arcade-cloud arcade-cloud-two" />
         <span className="arcade-cloud arcade-cloud-three" />
       </div>
-      <p className="arcade-stage-label">Caption gallery</p>
+      <h1 className="arcade-stage-label">Caption gallery</h1>
       <nav className="arcade-time-nav" aria-label="Caption time range">
         {filterOptions.map(({ key, label }) => (
           <Link
@@ -544,19 +543,7 @@ export default function PopularCaptionsPageClient({
                   className="relative group w-full h-full flex"
                 >
                   <div className="arcade-caption-card">
-                    {/* Top Section - Branding */}
                     <div className="arcade-card-header">
-                      {/* Left: Crackd branding */}
-                      <div className="flex items-center gap-2">
-                        <BrandImage
-                          variant="mark"
-                          alt="Crackd"
-                          className="w-6 h-6"
-                        />
-                        <span className="arcade-card-brand">Crackd</span>
-                      </div>
-
-                      {/* Right: Upvote/Downvote counter */}
                       <TooltipProvider>
                         <div className="arcade-votes">
                           <Tooltip>

@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 199 90% 82%;
+    --background: 210 25% 98%;
     --foreground: 217 49% 17%;
-    --card: 46 100% 98%;
+    --card: 0 0% 100%;
     --card-foreground: 217 49% 17%;
-    --popover: 46 100% 98%;
+    --popover: 0 0% 100%;
     --popover-foreground: 217 49% 17%;
-    --primary: 4 77% 42%;
+    --primary: 213 77% 39%;
     --primary-foreground: 0 0% 100%;
     --secondary: 213 77% 39%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 200 64% 92%;
-    --muted-foreground: 217 28% 34%;
-    --accent: 46 100% 67%;
+    --muted: 210 25% 95%;
+    --muted-foreground: 217 18% 42%;
+    --accent: 213 65% 94%;
     --accent-foreground: 217 49% 17%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 60 9.1% 97.8%;
-    --border: 217 49% 17%;
-    --input: 217 49% 17%;
+    --border: 214 24% 87%;
+    --input: 214 24% 82%;
     --ring: 213 77% 39%;
-    --radius: 0rem;
+    --radius: 0.75rem;
     --arcade-shadow: 217 49% 17%;
     --arcade-green: 148 60% 32%;
     --arcade-cloud: 0 0% 100%;
@@ -70,13 +70,8 @@
   * {
     @apply border-border;
   }
-  *, *::before, *::after {
-    border-radius: 0 !important;
-  }
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(hsl(var(--foreground) / 0.045) 1px, transparent 1px);
-    background-size: 12px 12px;
   }
 }
 
@@ -96,7 +91,7 @@
     width: 96px;
     padding: 20px 10px;
     background: hsl(var(--card));
-    border-right: 1px solid hsl(var(--border) / 0.22);
+    border-right: 1px solid hsl(var(--border));
   }
 
   .app-sidebar-brand {
@@ -147,7 +142,7 @@
     min-height: 96px;
     padding: 18px 28px;
     background: hsl(var(--card));
-    border-bottom: 1px solid hsl(var(--border) / 0.14);
+    border-bottom: 1px solid hsl(var(--border));
   }
 
   .app-search {
@@ -159,7 +154,7 @@
     height: 56px;
     padding: 0 20px;
     color: hsl(var(--muted-foreground));
-    background: #e8e8e2;
+    background: hsl(var(--muted));
     border-radius: 24px !important;
   }
 
@@ -232,8 +227,8 @@
   .app-profile-menu {
     max-width: calc(100vw - 24px);
     border-radius: 14px !important;
-    border: 2px solid hsl(var(--border));
-    box-shadow: 4px 4px 0 hsl(var(--arcade-shadow));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 10px 30px hsl(var(--arcade-shadow) / 0.1);
     padding: 8px;
   }
   .app-profile-menu [role="menuitem"] { min-height: 42px; padding: 10px; cursor: pointer; }
@@ -310,8 +305,7 @@
   .arcade-site-footer {
     position: relative;
     background: hsl(var(--card));
-    border-top: 12px solid hsl(var(--arcade-green));
-    box-shadow: 0 -4px 0 hsl(var(--border)), 0 -9px 0 hsl(var(--accent));
+    border-top: 1px solid hsl(var(--border));
   }
 
   .arcade-wordmark {
@@ -332,8 +326,8 @@
   .arcade-button.arcade-button-solid,
   .arcade-button.arcade-button-outline,
   .arcade-button.arcade-button-secondary {
-    border: 2px solid hsl(var(--border));
-    box-shadow: 3px 3px 0 hsl(var(--arcade-shadow));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 1px 2px hsl(var(--arcade-shadow) / 0.06);
   }
 
   .arcade-button.arcade-button-outline { background: hsl(var(--card)); }
@@ -341,19 +335,19 @@
   .arcade-button:not(:disabled):hover { transform: translateY(-2px); }
 
   .arcade-button:not(:disabled):active {
-    transform: translate(3px, 3px);
+    transform: translateY(1px);
     box-shadow: none;
   }
 
   input.arcade-input {
-    border: 2px solid hsl(var(--input));
+    border: 1px solid hsl(var(--input));
     background: hsl(var(--card));
-    box-shadow: inset 3px 3px 0 hsl(var(--foreground) / 0.06);
+    box-shadow: none;
   }
 
   div.arcade-panel {
-    border: 3px solid hsl(var(--border));
-    box-shadow: 5px 5px 0 hsl(var(--arcade-shadow));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 4px 16px hsl(var(--arcade-shadow) / 0.04);
   }
 
   .arcade-gallery { position: relative; padding-top: 22px; }
@@ -362,6 +356,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: 260px;
+    opacity: 0.25;
     overflow: hidden;
     pointer-events: none;
   }
@@ -383,14 +378,12 @@
   .arcade-stage-label {
     position: relative;
     width: fit-content;
-    margin: 0 auto 18px;
-    padding: 7px 12px;
-    background: hsl(var(--accent));
+    margin: 0 0 20px;
+    padding: 0;
     color: hsl(var(--accent-foreground));
-    border: 2px solid hsl(var(--border));
-    box-shadow: 3px 3px 0 hsl(var(--arcade-shadow));
-    font-family: var(--font-arcade), monospace;
-    font-size: 12px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
   }
 
   .arcade-time-nav {
@@ -398,10 +391,11 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     max-width: 620px;
-    margin: 0 auto 22px;
-    border: 2px solid hsl(var(--border));
-    box-shadow: 4px 4px 0 hsl(var(--arcade-shadow));
-    background: hsl(var(--card));
+    margin: 0 0 26px;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 12px;
+    background: hsl(var(--muted));
   }
 
   .arcade-time-tab {
@@ -413,16 +407,16 @@
     text-align: center;
     font-size: 13px;
     font-weight: 700;
-    border-right: 2px solid hsl(var(--border));
+    border-radius: 8px;
     transition: background-color 150ms, color 150ms;
   }
 
   .arcade-time-tab:last-child { border-right: 0; }
   .arcade-time-tab:hover { background: hsl(var(--muted)); }
   .arcade-time-tab[aria-current="page"] {
-    background: hsl(var(--secondary));
-    color: hsl(var(--secondary-foreground));
-    box-shadow: inset 0 -4px 0 hsl(var(--arcade-shadow) / 0.3);
+    background: hsl(var(--card));
+    color: hsl(var(--secondary));
+    box-shadow: 0 1px 4px hsl(var(--arcade-shadow) / 0.08);
   }
 
   .arcade-search-panel {
@@ -430,21 +424,22 @@
     max-width: 820px;
     margin: 0 auto 26px;
     padding: 24px;
-    border: 3px solid hsl(var(--border));
+    border: 1px solid hsl(var(--border));
     background: hsl(var(--card));
-    box-shadow: 7px 7px 0 hsl(var(--arcade-shadow));
+    border-radius: 16px;
+    box-shadow: 0 4px 20px hsl(var(--arcade-shadow) / 0.04);
     animation: arcade-arrive 300ms ease-out;
   }
 
   .arcade-search-title {
     display: block;
-    font-family: var(--font-arcade), monospace;
+    font-family: inherit;
     font-size: 24px;
     line-height: 1.4;
   }
 
   .arcade-search-panel::before {
-    content: "";
+    content: none;
     position: absolute;
     right: 24px;
     top: 24px;
@@ -487,8 +482,8 @@
 
   .arcade-toolbar select {
     min-width: 60px;
-    border: 2px solid hsl(var(--border));
-    background: hsl(var(--accent));
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
     color: hsl(var(--accent-foreground));
     font-weight: 700;
   }
@@ -501,39 +496,29 @@
     overflow: hidden;
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
-    border: 3px solid hsl(var(--border));
-    box-shadow: 5px 5px 0 hsl(var(--arcade-shadow));
+    border: 1px solid hsl(var(--border));
+    border-radius: 14px;
+    box-shadow: 0 2px 5px hsl(var(--arcade-shadow) / 0.025);
     transition: transform 180ms, box-shadow 180ms;
   }
 
   .arcade-caption-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 5px 8px 0 hsl(var(--arcade-shadow));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px hsl(var(--arcade-shadow) / 0.07);
   }
 
   .arcade-card-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding: 10px 12px;
     gap: 8px;
-    border-top: 5px solid hsl(var(--accent));
   }
 
   .arcade-card-brand {
     color: hsl(var(--primary));
     font-family: var(--font-arcade), monospace;
     font-size: 12px;
-  }
-
-  .arcade-gallery article:nth-child(4n + 2) .arcade-card-header {
-    border-top-color: hsl(var(--arcade-green));
-  }
-  .arcade-gallery article:nth-child(4n + 3) .arcade-card-header {
-    border-top-color: hsl(var(--secondary));
-  }
-  .arcade-gallery article:nth-child(4n + 4) .arcade-card-header {
-    border-top-color: hsl(var(--primary));
   }
 
   .arcade-votes { display: flex; align-items: center; gap: 2px; }
@@ -562,13 +547,14 @@
     flex: 1;
     min-height: 270px;
     margin: 0 12px 12px;
-    border: 2px solid hsl(var(--border));
+    border-radius: 8px;
+    overflow: hidden;
   }
 
   .arcade-card-footer {
     padding: 5px 12px;
-    border-top: 2px solid hsl(var(--border));
-    background: hsl(var(--muted));
+    border-top: 1px solid hsl(var(--border));
+    background: hsl(var(--card));
   }
 
   .arcade-empty {
@@ -576,16 +562,17 @@
     margin: 0 auto;
     padding: 32px 24px;
     text-align: center;
-    border: 3px solid hsl(var(--border));
+    border: 1px solid hsl(var(--border));
     background: hsl(var(--card));
-    box-shadow: 6px 6px 0 hsl(var(--arcade-shadow));
+    border-radius: 16px;
+    box-shadow: 0 4px 20px hsl(var(--arcade-shadow) / 0.04);
   }
 
   .arcade-viewer[data-caption-viewer] {
-    border: 3px solid hsl(var(--border));
+    border: 1px solid hsl(var(--border));
     background: hsl(var(--card));
     color: hsl(var(--card-foreground));
-    box-shadow: 8px 8px 0 hsl(var(--arcade-shadow));
+    box-shadow: 0 16px 64px hsl(var(--arcade-shadow) / 0.15);
   }
 
   .arcade-viewer-position { font-family: var(--font-arcade), monospace; font-size: 12px; }
@@ -594,7 +581,16 @@
     padding: 0 2px;
     color: hsl(var(--accent-foreground));
     background: hsl(var(--accent));
-    box-shadow: 0 2px 0 hsl(var(--arcade-green));
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  .create-intro {
+    padding: 28px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
   }
 }
 
@@ -606,10 +602,10 @@
   .arcade-cloud-one { left: -26px; top: 6px; width: 70px; height: 30px; }
   .arcade-cloud-two { right: -30px; top: 36px; width: 80px; height: 30px; }
   .arcade-cloud-three { display: none; }
-  .arcade-stage-label { margin-bottom: 16px; font-size: 11px; }
+  .arcade-stage-label { margin-bottom: 16px; font-size: 22px; }
   .arcade-time-nav { margin-bottom: 18px; }
   .arcade-time-tab { min-height: 44px; font-size: 11px; }
-  .arcade-search-panel { padding: 18px 14px; box-shadow: 5px 5px 0 hsl(var(--arcade-shadow)); }
+  .arcade-search-panel { padding: 18px 14px; }
   .arcade-search-panel::before { top: 22px; right: 14px; width: 5px; height: 5px; }
   .arcade-search-title { max-width: calc(100% - 24px); font-size: 20px; }
   .arcade-search-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -618,6 +614,7 @@
   .arcade-toolbar { gap: 12px; }
   .arcade-caption-copy { font-size: 16px; }
   .arcade-caption-art { min-height: 300px; }
+  .create-intro { padding: 20px 16px; }
 }
 
 @keyframes sparkle {

@@ -6,7 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "next build",
+    "build": "node --experimental-strip-types scripts/check-api-config.mjs && next build",
     "supabase:types": "supabase login && supabase gen types typescript --project-id jhjpnyjpeinienxtqdex --schema public > src/types/supabase.ts",
     "dev": "next dev --turbopack",
     "lint": "eslint .",
