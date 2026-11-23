@@ -123,6 +123,11 @@ async function makeRequest<T>(
   if (!response.ok) {
     const errorText = await response.text()
     console.error(`API Error (${endpoint}):`, errorText)
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(
+        'The photo service could not authorize this upload. Please contact the project owner.'
+      )
+    }
     throw new Error(`API request failed: ${response.status} ${response.statusText}`)
   }
 

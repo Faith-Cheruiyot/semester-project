@@ -21,3 +21,11 @@ The TA could open the submission, but uploading a photo failed with an undefined
 ## Next TA demonstration
 
 Upload a fresh image, wait for captions, save one, and reopen it from Your saved. Also demonstrate remembered-word search and the simpler desktop and mobile layouts. Ask whether the upload instructions and result behavior are clear, and record the TA's actual response after the session.
+
+## Live upload verification
+
+The deployment no longer fails with an undefined API address. A real file selected through the live Upload Photo button reaches `https://api.crackd.ai/pipeline/generate-presigned-url`, but that service returns HTTP 401, `Invalid authorization token`, before issuing an upload URL. No image bytes were uploaded and no captions were generated in this check. The hosted API does not accept this project's current Supabase login.
+
+`COURSE_SETUP.md` identifies the caption API as a separate service absent from this frontend archive. The data package's `REPOSITORIES.md` also warns that a hosted API for a different Supabase project may reject the restored project's JWT. Completing uploads therefore needs the course-approved development API or backend configured for this Supabase project. The student has been asked for that service URL or repository; this remains an unresolved integration dependency, not a completed upload fix.
+
+The cleaned gallery was checked at desktop and 390-pixel mobile widths, with no horizontal overflow. A remembered-word search for `butler` still returned 82 results. Light mode remains fixed.

@@ -69,6 +69,10 @@ test("upload requests reach the configured API using the signed-in user's JWT", 
       assert.equal(options.headers.Authorization, `Bearer ${accessToken}`);
     }
     assert.deepEqual(JSON.parse(external[1].options.body), { imageUrl: signed.cdnUrl, isCommonUse: false });
+    globalThis.fetch = async (url) => url === "/api/auth/access-token"
+      ? Response.json({ accessToken, userId: "student" })
+      : Response.json({ message: "Invalid authorization token" }, { status: 401 });
+    await assert.rejects(api.generatePresignedUrl("image/png"), /photo service could not authorize/);
     process.env.NEXT_PUBLIC_API_BASE_URL = "";
     const before = external.length;
     await assert.rejects(api.generatePresignedUrl("image/png"), /temporarily unavailable/);
