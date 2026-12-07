@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 210 25% 98%;
     --foreground: 217 49% 17%;
     --card: 0 0% 100%;
@@ -35,26 +36,27 @@
   }
 
   .dark {
-    --background: 217 57% 15%;
-    --foreground: 46 100% 94%;
-    --card: 215 49% 20%;
-    --card-foreground: 46 100% 94%;
-    --popover: 215 49% 20%;
-    --popover-foreground: 46 100% 94%;
-    --primary: 4 95% 69%;
-    --primary-foreground: 217 57% 12%;
-    --secondary: 209 95% 73%;
-    --secondary-foreground: 217 57% 12%;
-    --muted: 215 45% 25%;
-    --muted-foreground: 210 42% 80%;
-    --accent: 46 100% 67%;
-    --accent-foreground: 217 49% 17%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 210 35% 60%;
-    --input: 210 35% 60%;
-    --ring: 46 100% 67%;
-    --arcade-shadow: 220 65% 7%;
+    color-scheme: dark;
+    --background: 222 24% 10%;
+    --foreground: 210 25% 94%;
+    --card: 220 22% 14%;
+    --card-foreground: 210 25% 94%;
+    --popover: 220 22% 16%;
+    --popover-foreground: 210 25% 94%;
+    --primary: 213 90% 72%;
+    --primary-foreground: 222 40% 12%;
+    --secondary: 213 90% 72%;
+    --secondary-foreground: 222 40% 12%;
+    --muted: 220 20% 20%;
+    --muted-foreground: 215 16% 72%;
+    --accent: 217 30% 24%;
+    --accent-foreground: 210 25% 94%;
+    --destructive: 0 84% 70%;
+    --destructive-foreground: 222 40% 12%;
+    --border: 218 18% 29%;
+    --input: 218 18% 36%;
+    --ring: 213 90% 72%;
+    --arcade-shadow: 222 40% 3%;
     --arcade-green: 148 58% 45%;
     --arcade-cloud: 210 38% 35%;
     --chart-1: 220 70% 50%;
@@ -127,6 +129,7 @@
   .app-sidebar-link:focus-visible,
   .app-sidebar-brand:focus-visible,
   .app-profile-trigger:focus-visible,
+  .app-theme-toggle:focus-visible,
   .app-search-clear:focus-visible {
     outline: 3px solid hsl(var(--ring));
     outline-offset: 3px;
@@ -158,7 +161,6 @@
     border-radius: 24px !important;
   }
 
-  .dark .app-search { background: #293e59; }
   .app-search:focus-within { outline: 3px solid hsl(var(--secondary)); outline-offset: 2px; }
   .app-search > svg { flex-shrink: 0; }
   .app-search input {
@@ -201,6 +203,25 @@
     border-radius: 50% !important;
   }
   .app-search-clear:hover { background: hsl(var(--foreground) / 0.1); }
+
+  .app-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 8px;
+    width: 88px;
+    min-height: 44px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 22px;
+    background: hsl(var(--card));
+    color: hsl(var(--foreground));
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 150ms, color 150ms;
+  }
+  .app-theme-toggle:hover { background: hsl(var(--muted)); }
+  .app-theme-toggle:disabled { cursor: wait; }
 
   .app-profile-trigger {
     display: inline-flex;
@@ -278,6 +299,7 @@
   .app-search-submit > span { display: none; }
   .app-search-submit-icon { display: block; }
   .app-profile-trigger { gap: 3px; padding: 2px; }
+  .app-theme-toggle { width: 44px; }
   .app-profile-avatar { width: 40px; height: 40px; }
   .app-profile-chevron { width: 14px; }
   .app-content { padding: 20px 16px; }

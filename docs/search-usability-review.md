@@ -63,3 +63,13 @@ Review status: **Awaiting the next feedback session**.
 ## Next iteration
 
 Use the actual review to decide whether to keep or adjust highlighting, the unapplied-edit message, and the empty-range recovery action. Record each accepted request with a concrete success check. Investigate search suggestions or performance changes only if the PM’s observed difficulty calls for them.
+
+## Iteration 4 — light and dark modes (December 6, 2026)
+
+The student reported that their TA requested a light/dark mode toggle. The TA's name and session date were not supplied. This is the feedback available for this revision; a new PM review has not yet been reported.
+
+The header now offers a keyboard-accessible theme button beside the profile control. Light is the initial default, and the browser remembers an explicit choice across page navigation and reloads. The button names the mode it switches to. The dark palette uses neutral surfaces and blue accents, and saved-caption cards follow the active palette. Existing animations stay enabled.
+
+This supports the original caption-rediscovery problem by giving visitors a choice of reading surface while preserving search text, highlighted matches, the selected sort, and loaded results. Appearance changes do not submit or clear a search.
+
+For the next feedback session, demonstrate an Enter-submitted search, switch themes, open a result, and reload. Ask the PM whether the theme button is easy to find, whether highlighted words and active filters remain clear, and whether the remembered preference behaves as expected. Record their actual comments and resulting next changes after the session.

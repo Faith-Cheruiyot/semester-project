@@ -5,6 +5,8 @@ import Link from "next/link";
 import HeaderAuth from "@/components/header-auth";
 import { AppSidebar } from "@/components/app-sidebar";
 import { HeaderSearch } from "@/components/header-search";
+import { AppThemeProvider } from "@/components/app-theme-provider";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/toaster";
 import { createClient } from "@/utils/supabase/server";
 import { BugReportDialog } from "@/components/bug-report-dialog";
@@ -76,14 +78,15 @@ export default async function RootLayout({
     <html
       lang="en"
       data-env={environmentTag}
-      className={`${merriweatherSans.className} light`}
-      style={{ colorScheme: "light" }}
+      className={merriweatherSans.className}
+      suppressHydrationWarning
     >
       <body
         className={`font-body bg-background text-foreground overflow-x-hidden ${
           poppins.variable
         } ${merriweatherSans.variable} ${arcadeFont.variable} antialiased`}
       >
+        <AppThemeProvider>
           <main className="app-shell">
             <AppSidebar />
             <div className="app-workspace">
@@ -91,6 +94,7 @@ export default async function RootLayout({
                 <Suspense fallback={<div className="app-search" aria-busy="true" />}>
                   <HeaderSearch />
                 </Suspense>
+                <ThemeToggle />
                 <HeaderAuth user={user} />
               </header>
               <div className="app-content">
@@ -254,6 +258,7 @@ export default async function RootLayout({
             </div>
           </main>
           <Toaster />
+        </AppThemeProvider>
       </body>
     </html>
   );

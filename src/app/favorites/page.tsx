@@ -292,7 +292,8 @@ export default function SavedCaptionsPage() {
                     onClick={() => handleImageClick(index)}
                   >
                     <div
-                      className="relative bg-[#1a1a1a] rounded-lg overflow-hidden shadow-lg
+                      className="relative bg-card text-card-foreground border border-border
+                                  rounded-lg overflow-hidden shadow-lg
                                   hover:shadow-xl transition-all duration-300 flex flex-col
                                   w-full sm:max-w-[350px] sm:mx-auto h-full"
                     >
@@ -308,7 +309,8 @@ export default function SavedCaptionsPage() {
                       {/* Caption Text - Below header */}
                       <div className="px-3 pb-3 flex-shrink-0">
                         <p
-                          className="text-white text-base leading-relaxed font-medium line-clamp-3"
+                          className="text-card-foreground text-base leading-relaxed
+                            font-medium line-clamp-3"
                         >
                           {caption.content}
                         </p>
@@ -329,10 +331,10 @@ export default function SavedCaptionsPage() {
                       </div>
 
                       {/* Bottom Action Bar */}
-                      <div className="p-3 bg-[#1a1a1a] border-t border-white/10 flex-shrink-0">
+                      <div className="p-3 bg-card border-t border-border flex-shrink-0">
                         <div className="flex items-center justify-between">
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 hover:bg-muted rounded transition-colors
                                         flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -345,7 +347,7 @@ export default function SavedCaptionsPage() {
                             />
                           </div>
                           <div
-                            className="p-2 hover:bg-white/10 rounded transition-colors
+                            className="p-2 hover:bg-muted rounded transition-colors
                                         flex items-center justify-center"
                             onClick={(e) => e.stopPropagation()}
                           >
